@@ -1,0 +1,11 @@
+Analyze the following IEC 61131-3 PLC program organization unit (POU).
+
+Input format: CODESYS graphical LD or FBD, provided as multiple PNG images in exact Network order. Each PNG depicts one Network, not necessarily one original printed PDF page. The POU's variable declarations (names, declared types and explicit initial values) appear as text below. Interpret these declarations and all attached Network images together as ONE program. Network captions are labels, not independent control functions; follow the actual connections and scan order.
+
+In LD, a normally open contact is commonly drawn as --| |--, a normally closed contact as --|/|--, and a standard coil as --( )-- (or their equivalent CODESYS symbols). A normally open contact conducts when its associated BOOL variable is TRUE, while a normally closed contact conducts when that variable is FALSE. A coil writes the resulting logical power-flow state to its associated variable; account for negated coils when shown. Series contacts require all conditions to conduct, while parallel branches represent alternative conducting paths. Follow the actual wires and branches, not merely the visual proximity of elements.
+
+In FBD, operators and standard/stateful function blocks are shown as labeled rectangles with named input/output pins. Follow actual connections and distinguish execution-enable EN/ENO or LD power flow from data signals such as IN, PT, Q, CV and ET. Interpret stateful FB calls with their IEC 61131-3 semantics and scan order.
+
+{program_input}
+
+Explain what the POU actually does using its declared variables, control paths, execution order, and the standard semantics of relevant IEC 61131-3 functions and function blocks. Cover important conditions governing outputs and, when present, state retention, reset, timing, counting, mode priority, interlocks, fault handling, and scan-dependent behavior. Do not treat signal names as proof of behavior, and do not infer behavior not supported by the program. Return a single coherent, self-contained English paragraph. No heading, bullets, JSON, code blocks, equations, or network-by-network narration.

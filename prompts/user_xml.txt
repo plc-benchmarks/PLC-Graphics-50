@@ -1,0 +1,11 @@
+Analyze the following IEC 61131-3 PLC program organization unit (POU).
+
+Input format: standard PLCopen XML for one POU. The <interface> contains input/output/local variable declarations, types, and optional <initialValue> values; the <body> contains LD or FBD graph elements and connected pins. A <connection refLocalId="..."> points to a source element's localId; use formalParameter and endpoint information to identify the connected pin.
+
+In LD, <contact> reads its <variable>, and a negated contact conducts when the variable is FALSE. <coil> writes the associated variable according to the connected logical power flow; account for coil negation. Follow series and parallel paths, including the left power rail and connection points, rather than XML element adjacency.
+
+In FBD, <inVariable> supplies a variable or literal value, <outVariable> receives an assigned result, and <block typeName="..."> identifies an operator or function block. instanceName identifies an FB instance where present. Distinguish EN/ENO execution-enable or energy flow from data pins such as IN, PT, Q, ET and CV. Use the declared and connected pin semantics, executionOrderId and relevant stateful FB behavior. Ignore coordinates or vendor-specific presentation fields that do not change execution.
+
+{program_input}
+
+Explain what the POU actually does using its declared variables, control paths, execution order, and the standard semantics of relevant IEC 61131-3 functions and function blocks. Cover important conditions governing outputs and, when present, state retention, reset, timing, counting, mode priority, interlocks, fault handling, and scan-dependent behavior. Do not treat signal names as proof of behavior, and do not infer behavior not supported by the program. Return a single coherent, self-contained English paragraph. No heading, bullets, JSON, code blocks, equations, or network-by-network narration.
