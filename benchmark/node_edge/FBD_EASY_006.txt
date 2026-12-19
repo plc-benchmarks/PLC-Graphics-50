@@ -1,0 +1,55 @@
+POU FBD_EASY_006
+LANGUAGE FBD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  ClampRequest : BOOL
+  ReleaseRequest : BOOL
+  SafetyZoneClear : BOOL
+  PressureOK : BOOL
+  MachineStopped : BOOL
+  ClampFeedback : BOOL
+outputVars:
+  ClampValve : BOOL
+  ReleaseValve : BOOL
+  CommandConflict : BOOL
+
+=== Network 1: CommandConflict ===
+NODE [2] inVariable ClampRequest
+NODE [3] inVariable ReleaseRequest
+NODE [4] AND exec_order=0
+NODE [5] outVariable CommandConflict
+EDGE [2].OUT -> [4].In1
+EDGE [3].OUT -> [4].In2
+EDGE [4].Out1 -> [5].IN
+
+=== Network 2: ClampValve ===
+NODE [7] inVariable ClampRequest
+NODE [8] inVariable ReleaseRequest
+NODE [9] NOT exec_order=1
+NODE [10] inVariable SafetyZoneClear
+NODE [11] inVariable PressureOK
+NODE [12] AND exec_order=2
+NODE [13] outVariable ClampValve
+EDGE [8].OUT -> [9].In1
+EDGE [7].OUT -> [12].In1
+EDGE [9].Out1 -> [12].In2
+EDGE [10].OUT -> [12].In3
+EDGE [11].OUT -> [12].In4
+EDGE [12].Out1 -> [13].IN
+
+=== Network 3: ReleaseValve ===
+NODE [15] inVariable ReleaseRequest
+NODE [16] inVariable ClampRequest
+NODE [17] NOT exec_order=3
+NODE [18] inVariable MachineStopped
+NODE [19] inVariable ClampFeedback
+NODE [20] AND exec_order=4
+NODE [21] outVariable ReleaseValve
+EDGE [16].OUT -> [17].In1
+EDGE [15].OUT -> [20].In1
+EDGE [17].Out1 -> [20].In2
+EDGE [18].OUT -> [20].In3
+EDGE [19].OUT -> [20].In4
+EDGE [20].Out1 -> [21].IN
+

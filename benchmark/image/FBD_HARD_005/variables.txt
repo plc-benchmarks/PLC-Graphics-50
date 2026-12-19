@@ -1,0 +1,35 @@
+inputVars:
+  PickRequest : BOOL
+  LowerPosFb : BOOL
+  GripperClosedFb : BOOL
+  UpperPosFb : BOOL
+  GripperOpenFb : BOOL
+  Reset : BOOL
+  HomePosFb : BOOL
+  EmergencyStop : BOOL
+  StageTimeout : TIME := T#4s
+outputVars:
+  LowerCmd : BOOL
+  GripCmd : BOOL
+  LiftCmd : BOOL
+  ReleaseCmd : BOOL
+  PickDonePulse : BOOL
+  FaultLatched : BOOL
+  StageLower : BOOL
+  StageGrip : BOOL
+  StageLift : BOOL
+  StageRelease : BOOL
+localVars:
+  R_Pick : derived:Standard.R_TRIG
+  R_Pick_Q : BOOL
+  GoGrip : BOOL
+  GoLift : BOOL
+  GoRelease : BOOL
+  PickCompleteEvent : BOOL
+  RS_Lower : derived:Standard.RS
+  RS_Grip : derived:Standard.RS
+  RS_Lift : derived:Standard.RS
+  RS_Release : derived:Standard.RS
+  TON_Stage : derived:Standard.TON
+  TON_Stage_Q : BOOL
+  RS_Fault : derived:Standard.RS

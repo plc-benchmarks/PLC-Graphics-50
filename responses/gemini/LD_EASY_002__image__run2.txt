@@ -1,0 +1,12 @@
+Network 1: `StartQualified`.
+- Output `Q` of `TON_Start` is `StartDelay`.
+- Input `PT` of `TON_Start` is `T#2s`.
+- Input `IN` of `TON_Start` is `StartQualified`.
+- Thus, `StartDelay` becomes TRUE two seconds after `StartQualified` becomes TRUE.
+
+Network 3:
+- Contact `StartDelay` (YES) in parallel with `StopRequest` (NO) drives coil `StartSignal`.
+- Thus, `StartSignal` is TRUE if either `StartDelay` is TRUE or `StopRequest` is FALSE.
+
+
+The program implements an on-delay interlock sequence where the output `StartQualified` is energized when both inputs `StartRequest` and `SafetyPermit` are simultaneously TRUE. This signal feeds the enable input of the on-delay timer `TON_Start`, which times using the preset duration specified by `StartDelay` (defaulting to two seconds). Once `StartQualified` has remained continuously TRUE for the entire preset duration, the timer's output activates and is stored in `TON_Start_Q`. The final run command, `ConveyorRun`, is energized only when `TON_Start_Q`, `SafetyPermit`, and `StartRequest` are all concurrently TRUE. If either `StartRequest` or `SafetyPermit` becomes FALSE at any time, `StartQualified` de-energizes immediately, resetting the timer and its output `TON_Start_Q` to FALSE, which in turn immediately de-energizes `ConveyorRun`.

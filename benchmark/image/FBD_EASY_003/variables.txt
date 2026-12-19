@@ -1,0 +1,10 @@
+inputVars:
+  PrimaryRequest : BOOL
+  PrimaryReady : BOOL
+  BackupRequest : BOOL
+  BackupReady : BOOL
+outputVars:
+  UsePrimary : BOOL
+  UseBackup : BOOL
+  NoRoute : BOOL
+localVars:

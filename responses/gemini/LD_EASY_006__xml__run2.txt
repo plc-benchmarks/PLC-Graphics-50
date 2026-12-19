@@ -1,0 +1,7 @@
+I'm thinking through how to approach this.
+
+
+Network logic defines valve control based on request signals, safety conditions, and limit switches. Conflict arises when both open and close requests are active, indicating a control conflict. Open valve activation requires an open request, the absence of a close request, and the satisfaction of safety interlocks and absence of opened limit signal. Close valve activation similarly follows a parallel logic based on close request.
+
+
+This program executes combinational ladder logic across each scan cycle to evaluate three non-retentive digital outputs based on seven digital input conditions. The output Conflict energizes whenever both OpenRequest and CloseRequest are simultaneously TRUE, and it de-energizes if either request is FALSE. The output OpenValve is commanded TRUE only when OpenRequest is active while CloseRequest is inactive, both AreaSafe and DriveReady are TRUE, and the OpenedLimit feedback is FALSE; failure of any of these conditions immediately drives OpenValve FALSE. Similarly, the CloseValve output is commanded TRUE only when CloseRequest is active while OpenRequest is inactive, both MotionSafe and DriveReady are TRUE, and the ClosedLimit feedback is FALSE; otherwise, CloseValve is de-energized. Consequently, mutual interlocking between OpenRequest and CloseRequest ensures that OpenValve and CloseValve cannot be commanded simultaneously, with both command outputs remaining de-energized whenever both request inputs are concurrently asserted.

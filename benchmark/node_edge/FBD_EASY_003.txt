@@ -1,0 +1,55 @@
+POU FBD_EASY_003
+LANGUAGE FBD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  PrimaryRequest : BOOL
+  PrimaryReady : BOOL
+  BackupRequest : BOOL
+  BackupReady : BOOL
+outputVars:
+  UsePrimary : BOOL
+  UseBackup : BOOL
+  NoRoute : BOOL
+
+=== Network 1: UsePrimary ===
+NODE [2] inVariable PrimaryRequest
+NODE [3] inVariable PrimaryReady
+NODE [4] AND exec_order=0
+NODE [5] outVariable UsePrimary
+EDGE [2].OUT -> [4].In1
+EDGE [3].OUT -> [4].In2
+EDGE [4].Out1 -> [5].IN
+
+=== Network 2: UseBackup ===
+NODE [7] inVariable BackupRequest
+NODE [8] inVariable BackupReady
+NODE [9] inVariable UsePrimary
+NODE [10] NOT exec_order=1
+NODE [11] AND exec_order=2
+NODE [12] outVariable UseBackup
+EDGE [9].OUT -> [10].In1
+EDGE [7].OUT -> [11].In1
+EDGE [8].OUT -> [11].In2
+EDGE [10].Out1 -> [11].In3
+EDGE [11].Out1 -> [12].IN
+
+=== Network 3: NoRoute ===
+NODE [14] inVariable PrimaryRequest
+NODE [15] inVariable BackupRequest
+NODE [16] OR exec_order=3
+NODE [17] inVariable UsePrimary
+NODE [18] inVariable UseBackup
+NODE [19] OR exec_order=4
+NODE [20] NOT exec_order=5
+NODE [21] AND exec_order=6
+NODE [22] outVariable NoRoute
+EDGE [14].OUT -> [16].In1
+EDGE [15].OUT -> [16].In2
+EDGE [17].OUT -> [19].In1
+EDGE [18].OUT -> [19].In2
+EDGE [19].Out1 -> [20].In1
+EDGE [16].Out1 -> [21].In1
+EDGE [20].Out1 -> [21].In2
+EDGE [21].Out1 -> [22].IN
+

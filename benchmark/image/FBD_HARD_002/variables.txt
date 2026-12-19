@@ -1,0 +1,38 @@
+inputVars:
+  CommonPermit : BOOL
+  GridReady : BOOL
+  UPSReady : BOOL
+  GenReady : BOOL
+  GenIsolated : BOOL
+  ExhaustOK : BOOL
+  GridVoltage : DINT
+  GridFrequency : DINT
+  GenVoltage : DINT
+  GenFrequency : DINT
+  UPSSOC : DINT
+  SOCLimit : DINT := 20
+  GridCapacityKW : DINT
+  UPSCapacityKW : DINT
+  GenCapacityKW : DINT
+  CriticalKW : DINT := 10
+  EssentialKW : DINT := 10
+  OptionalKW : DINT := 5
+  VoltageMin : DINT := 360
+  VoltageMax : DINT := 420
+  FrequencyMin : DINT := 49
+  FrequencyMax : DINT := 51
+outputVars:
+  GridSelect : BOOL
+  UPSSelect : BOOL
+  GenSelect : BOOL
+  CriticalEnable : BOOL
+  EssentialEnable : BOOL
+  OptionalEnable : BOOL
+  CriticalUnserved : BOOL
+  EssentialShed : BOOL
+  OptionalShed : BOOL
+  SelectedTier : DINT
+localVars:
+  TierG : DINT
+  TierU : DINT
+  TierN : DINT

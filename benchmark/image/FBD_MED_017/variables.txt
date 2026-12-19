@@ -1,0 +1,25 @@
+inputVars:
+  RequestA : BOOL
+  RequestB : BOOL
+  MainLineAvailable : BOOL
+  TransferComplete : BOOL
+  Reset : BOOL
+outputVars:
+  GrantA : BOOL
+  GrantB : BOOL
+  MergeBusy : BOOL
+  PendingA : BOOL
+  PendingB : BOOL
+  LastServedA : BOOL
+  CompletePulse : BOOL
+localVars:
+  R_ReqA : derived:Standard.R_TRIG
+  R_ReqA_Q : BOOL
+  R_ReqB : derived:Standard.R_TRIG
+  R_ReqB_Q : BOOL
+  R_Complete : derived:Standard.R_TRIG
+  RS_PendingA : derived:Standard.RS
+  RS_PendingB : derived:Standard.RS
+  RS_LastA : derived:Standard.RS
+  RS_GrantA : derived:Standard.RS
+  RS_GrantB : derived:Standard.RS

@@ -1,0 +1,163 @@
+POU LD_MED_008
+LANGUAGE LD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  OpenButton : BOOL
+  CloseButton : BOOL
+  Obstacle : BOOL
+  Opened : BOOL
+  Closed : BOOL
+  Stop : BOOL
+  Fault : BOOL
+  ReverseTime : TIME := T#2s
+outputVars:
+  OpenDrive : BOOL
+  CloseDrive : BOOL
+  ClosingHeld : BOOL
+  OpeningHeld : BOOL
+  Reversing : BOOL
+localVars:
+  R_Open : derived:Standard.R_TRIG
+  R_Open_Q : BOOL
+  R_Close : derived:Standard.R_TRIG
+  R_Close_Q : BOOL
+  RS_Reversing : derived:Standard.RS
+  TON_Reverse : derived:Standard.TON
+  TON_Reverse_Q : BOOL
+  RS_Opening : derived:Standard.RS
+  RS_Closing : derived:Standard.RS
+
+=== Network 1: R_TRIG instance R_Open ===
+NODE [2] inVariable OpenButton
+NODE [3] Standard.R_TRIG instance=R_Open exec_order=0
+NODE [4] coil R_Open_Q
+EDGE [2].OUT -> [3].CLK
+EDGE [3].Q -> [4].IN
+
+=== Network 2: R_TRIG instance R_Close ===
+NODE [6] inVariable CloseButton
+NODE [7] Standard.R_TRIG instance=R_Close exec_order=1
+NODE [8] coil R_Close_Q
+EDGE [6].OUT -> [7].CLK
+EDGE [7].Q -> [8].IN
+
+=== Network 3: RS instance RS_Reversing ===
+NODE [10] inVariable ClosingHeld
+NODE [11] inVariable Obstacle
+NODE [12] AND exec_order=2
+NODE [13] inVariable Stop
+NODE [14] inVariable Fault
+NODE [15] inVariable Opened
+NODE [2147483647] OR exec_order=3
+NODE [16] OR exec_order=4
+NODE [17] Standard.RS instance=RS_Reversing exec_order=5
+NODE [18] coil Reversing
+EDGE [10].OUT -> [12].In1
+EDGE [11].OUT -> [12].In2
+EDGE [13].OUT -> [2147483647].In1
+EDGE [14].OUT -> [2147483647].In2
+EDGE [2147483647].Out1 -> [16].In1
+EDGE [15].OUT -> [16].In2
+EDGE [12].Out1 -> [17].SET
+EDGE [16].Out1 -> [17].RESET1
+EDGE [17].Q1 -> [18].IN
+
+=== Network 4: TON instance TON_Reverse ===
+NODE [20] inVariable Reversing
+NODE [21] inVariable ReverseTime
+NODE [22] Standard.TON instance=TON_Reverse exec_order=6
+NODE [23] coil TON_Reverse_Q
+EDGE [20].OUT -> [22].IN
+EDGE [21].OUT -> [22].PT
+EDGE [22].Q -> [23].IN
+
+=== Network 5: RS instance RS_Opening ===
+NODE [25] inVariable R_Open_Q
+NODE [26] inVariable Stop
+NODE [27] inVariable Fault
+NODE [28] inVariable Opened
+NODE [29] inVariable R_Close_Q
+NODE [2147483648] OR exec_order=7
+NODE [2147483649] OR exec_order=8
+NODE [30] OR exec_order=9
+NODE [31] Standard.RS instance=RS_Opening exec_order=10
+NODE [32] coil OpeningHeld
+EDGE [26].OUT -> [2147483648].In1
+EDGE [27].OUT -> [2147483648].In2
+EDGE [2147483648].Out1 -> [2147483649].In1
+EDGE [28].OUT -> [2147483649].In2
+EDGE [2147483649].Out1 -> [30].In1
+EDGE [29].OUT -> [30].In2
+EDGE [25].OUT -> [31].SET
+EDGE [30].Out1 -> [31].RESET1
+EDGE [31].Q1 -> [32].IN
+
+=== Network 6: RS instance RS_Closing ===
+NODE [34] inVariable R_Close_Q
+NODE [35] inVariable Obstacle
+NODE [36] NOT exec_order=11
+NODE [37] AND exec_order=12
+NODE [38] inVariable Stop
+NODE [39] inVariable Fault
+NODE [40] inVariable Closed
+NODE [41] inVariable Obstacle
+NODE [2147483650] OR exec_order=13
+NODE [2147483651] OR exec_order=14
+NODE [42] OR exec_order=15
+NODE [43] Standard.RS instance=RS_Closing exec_order=16
+NODE [44] coil ClosingHeld
+EDGE [35].OUT -> [36].In1
+EDGE [34].OUT -> [37].In1
+EDGE [36].Out1 -> [37].In2
+EDGE [38].OUT -> [2147483650].In1
+EDGE [39].OUT -> [2147483650].In2
+EDGE [2147483650].Out1 -> [2147483651].In1
+EDGE [40].OUT -> [2147483651].In2
+EDGE [2147483651].Out1 -> [42].In1
+EDGE [41].OUT -> [42].In2
+EDGE [37].Out1 -> [43].SET
+EDGE [42].Out1 -> [43].RESET1
+EDGE [43].Q1 -> [44].IN
+
+=== Network 7: OpenDrive ===
+NODE [46] contact OpeningHeld
+NODE [47] contact NOT Opened
+NODE [48] contact NOT Fault
+NODE [49] contact NOT Stop
+NODE [50] contact NOT TON_Reverse_Q
+NODE [51] contact Reversing
+NODE [52] contact NOT Opened
+NODE [53] contact NOT Fault
+NODE [54] contact NOT Stop
+NODE [55] contact NOT TON_Reverse_Q
+NODE [56] coil OpenDrive
+EDGE [0].OUT -> [46].IN
+EDGE [46].OUT -> [47].IN
+EDGE [47].OUT -> [48].IN
+EDGE [48].OUT -> [49].IN
+EDGE [49].OUT -> [50].IN
+EDGE [0].OUT -> [51].IN
+EDGE [51].OUT -> [52].IN
+EDGE [52].OUT -> [53].IN
+EDGE [53].OUT -> [54].IN
+EDGE [54].OUT -> [55].IN
+EDGE [50].OUT -> [56].IN
+EDGE [55].OUT -> [56].IN
+
+=== Network 8: CloseDrive ===
+NODE [58] contact ClosingHeld
+NODE [59] contact NOT Reversing
+NODE [60] contact NOT Obstacle
+NODE [61] contact NOT Closed
+NODE [62] contact NOT Fault
+NODE [63] contact NOT Stop
+NODE [64] coil CloseDrive
+EDGE [0].OUT -> [58].IN
+EDGE [58].OUT -> [59].IN
+EDGE [59].OUT -> [60].IN
+EDGE [60].OUT -> [61].IN
+EDGE [61].OUT -> [62].IN
+EDGE [62].OUT -> [63].IN
+EDGE [63].OUT -> [64].IN
+

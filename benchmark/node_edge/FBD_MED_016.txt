@@ -1,0 +1,156 @@
+POU FBD_MED_016
+LANGUAGE FBD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  RunRequest : BOOL
+  Stop : BOOL
+  InletValveOpenFb : BOOL
+  FlowOK : BOOL
+  ResetFault : BOOL
+  ValveConfirmTime : TIME := T#2s
+  FlowConfirmTime : TIME := T#3s
+  DrainTime : TIME := T#2s
+outputVars:
+  InletValveOpenCmd : BOOL
+  PumpRunCmd : BOOL
+  DrainValveCmd : BOOL
+  NoFlowFault : BOOL
+  CycleHeld : BOOL
+localVars:
+  R_RunReq : derived:Standard.R_TRIG
+  R_RunReq_Q : BOOL
+  RS_Cycle : derived:Standard.RS
+  TON_Valve : derived:Standard.TON
+  TON_Valve_Q : BOOL
+  TON_NoFlow : derived:Standard.TON
+  TON_NoFlow_Q : BOOL
+  RS_NoFlow : derived:Standard.RS
+  TOF_Drain : derived:Standard.TOF
+  TOF_Drain_Q : BOOL
+
+=== Network 1: R_TRIG instance R_RunReq ===
+NODE [2] inVariable RunRequest
+NODE [3] Standard.R_TRIG instance=R_RunReq exec_order=0
+NODE [4] outVariable R_RunReq_Q
+EDGE [2].OUT -> [3].CLK
+EDGE [3].Q -> [4].IN
+
+=== Network 2: RS instance RS_Cycle ===
+NODE [6] inVariable R_RunReq_Q
+NODE [7] inVariable Stop
+NODE [8] inVariable RunRequest
+NODE [9] NOT exec_order=1
+NODE [10] inVariable NoFlowFault
+NODE [64] OR exec_order=2
+NODE [11] OR exec_order=3
+NODE [12] Standard.RS instance=RS_Cycle exec_order=4
+NODE [13] outVariable CycleHeld
+EDGE [8].OUT -> [9].In1
+EDGE [7].OUT -> [64].In1
+EDGE [9].Out1 -> [64].In2
+EDGE [64].Out1 -> [11].In1
+EDGE [10].OUT -> [11].In2
+EDGE [6].OUT -> [12].SET
+EDGE [11].Out1 -> [12].RESET1
+EDGE [12].Q1 -> [13].IN
+
+=== Network 3: InletValveOpenCmd ===
+NODE [15] inVariable CycleHeld
+NODE [16] inVariable NoFlowFault
+NODE [17] NOT exec_order=5
+NODE [18] AND exec_order=6
+NODE [19] outVariable InletValveOpenCmd
+EDGE [16].OUT -> [17].In1
+EDGE [15].OUT -> [18].In1
+EDGE [17].Out1 -> [18].In2
+EDGE [18].Out1 -> [19].IN
+
+=== Network 4: TON instance TON_Valve ===
+NODE [21] inVariable InletValveOpenCmd
+NODE [22] inVariable InletValveOpenFb
+NODE [23] AND exec_order=7
+NODE [24] inVariable ValveConfirmTime
+NODE [25] Standard.TON instance=TON_Valve exec_order=8
+NODE [26] outVariable TON_Valve_Q
+EDGE [21].OUT -> [23].In1
+EDGE [22].OUT -> [23].In2
+EDGE [23].Out1 -> [25].IN
+EDGE [24].OUT -> [25].PT
+EDGE [25].Q -> [26].IN
+
+=== Network 5: TON instance TON_NoFlow ===
+NODE [28] inVariable TON_Valve_Q
+NODE [29] inVariable FlowOK
+NODE [30] NOT exec_order=9
+NODE [31] inVariable CycleHeld
+NODE [65] AND exec_order=10
+NODE [32] AND exec_order=11
+NODE [33] inVariable FlowConfirmTime
+NODE [34] Standard.TON instance=TON_NoFlow exec_order=12
+NODE [35] outVariable TON_NoFlow_Q
+EDGE [29].OUT -> [30].In1
+EDGE [28].OUT -> [65].In1
+EDGE [30].Out1 -> [65].In2
+EDGE [65].Out1 -> [32].In1
+EDGE [31].OUT -> [32].In2
+EDGE [32].Out1 -> [34].IN
+EDGE [33].OUT -> [34].PT
+EDGE [34].Q -> [35].IN
+
+=== Network 6: RS instance RS_NoFlow ===
+NODE [37] inVariable TON_NoFlow_Q
+NODE [38] inVariable ResetFault
+NODE [39] inVariable RunRequest
+NODE [40] NOT exec_order=13
+NODE [41] inVariable TON_Valve_Q
+NODE [42] NOT exec_order=14
+NODE [66] AND exec_order=15
+NODE [43] AND exec_order=16
+NODE [44] Standard.RS instance=RS_NoFlow exec_order=17
+NODE [45] outVariable NoFlowFault
+EDGE [39].OUT -> [40].In1
+EDGE [41].OUT -> [42].In1
+EDGE [38].OUT -> [66].In1
+EDGE [40].Out1 -> [66].In2
+EDGE [66].Out1 -> [43].In1
+EDGE [42].Out1 -> [43].In2
+EDGE [37].OUT -> [44].SET
+EDGE [43].Out1 -> [44].RESET1
+EDGE [44].Q1 -> [45].IN
+
+=== Network 7: PumpRunCmd ===
+NODE [47] inVariable TON_Valve_Q
+NODE [48] inVariable CycleHeld
+NODE [49] inVariable NoFlowFault
+NODE [50] NOT exec_order=18
+NODE [67] AND exec_order=19
+NODE [51] AND exec_order=20
+NODE [52] outVariable PumpRunCmd
+EDGE [49].OUT -> [50].In1
+EDGE [47].OUT -> [67].In1
+EDGE [48].OUT -> [67].In2
+EDGE [67].Out1 -> [51].In1
+EDGE [50].Out1 -> [51].In2
+EDGE [51].Out1 -> [52].IN
+
+=== Network 8: TOF instance TOF_Drain ===
+NODE [54] inVariable CycleHeld
+NODE [55] inVariable DrainTime
+NODE [56] Standard.TOF instance=TOF_Drain exec_order=21
+NODE [57] outVariable TOF_Drain_Q
+EDGE [54].OUT -> [56].IN
+EDGE [55].OUT -> [56].PT
+EDGE [56].Q -> [57].IN
+
+=== Network 9: DrainValveCmd ===
+NODE [59] inVariable TOF_Drain_Q
+NODE [60] inVariable CycleHeld
+NODE [61] NOT exec_order=22
+NODE [62] AND exec_order=23
+NODE [63] outVariable DrainValveCmd
+EDGE [60].OUT -> [61].In1
+EDGE [59].OUT -> [62].In1
+EDGE [61].Out1 -> [62].In2
+EDGE [62].Out1 -> [63].IN
+

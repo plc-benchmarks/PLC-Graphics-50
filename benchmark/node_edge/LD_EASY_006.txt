@@ -1,0 +1,53 @@
+POU LD_EASY_006
+LANGUAGE LD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  OpenRequest : BOOL
+  CloseRequest : BOOL
+  AreaSafe : BOOL
+  DriveReady : BOOL
+  OpenedLimit : BOOL
+  ClosedLimit : BOOL
+  MotionSafe : BOOL
+outputVars:
+  OpenValve : BOOL
+  CloseValve : BOOL
+  Conflict : BOOL
+
+=== Network 1: Conflict ===
+NODE [2] contact OpenRequest
+NODE [3] contact CloseRequest
+NODE [4] coil Conflict
+EDGE [0].OUT -> [2].IN
+EDGE [2].OUT -> [3].IN
+EDGE [3].OUT -> [4].IN
+
+=== Network 2: OpenValve ===
+NODE [6] contact OpenRequest
+NODE [7] contact NOT CloseRequest
+NODE [8] contact AreaSafe
+NODE [9] contact DriveReady
+NODE [10] contact NOT OpenedLimit
+NODE [11] coil OpenValve
+EDGE [0].OUT -> [6].IN
+EDGE [6].OUT -> [7].IN
+EDGE [7].OUT -> [8].IN
+EDGE [8].OUT -> [9].IN
+EDGE [9].OUT -> [10].IN
+EDGE [10].OUT -> [11].IN
+
+=== Network 3: CloseValve ===
+NODE [13] contact CloseRequest
+NODE [14] contact NOT OpenRequest
+NODE [15] contact MotionSafe
+NODE [16] contact DriveReady
+NODE [17] contact NOT ClosedLimit
+NODE [18] coil CloseValve
+EDGE [0].OUT -> [13].IN
+EDGE [13].OUT -> [14].IN
+EDGE [14].OUT -> [15].IN
+EDGE [15].OUT -> [16].IN
+EDGE [16].OUT -> [17].IN
+EDGE [17].OUT -> [18].IN
+

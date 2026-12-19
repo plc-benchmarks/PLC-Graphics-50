@@ -1,0 +1,14 @@
+inputVars:
+  ItemPresent : BOOL
+  SensorsValid : BOOL
+  Size : REAL
+  Weight : REAL
+  SizeMaxA : REAL := 200
+  SizeRejectLimit : REAL := 500
+  WeightMin : REAL := 1
+  WeightMax : REAL := 50
+outputVars:
+  RouteA : BOOL
+  RouteB : BOOL
+  RejectItem : BOOL
+localVars:

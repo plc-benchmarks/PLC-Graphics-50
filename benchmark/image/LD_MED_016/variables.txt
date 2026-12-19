@@ -1,0 +1,29 @@
+inputVars:
+  RunRequest : BOOL
+  FeedbackA : BOOL
+  FeedbackB : BOOL
+  HealthyA : BOOL
+  HealthyB : BOOL
+  ResetFault : BOOL
+  StartTimeout : TIME := T#2s
+outputVars:
+  PumpACommand : BOOL
+  PumpBCommand : BOOL
+  FaultA : BOOL
+  FaultB : BOOL
+  LeadB : BOOL
+  CycleActive : BOOL
+  NoPumpAvailable : BOOL
+localVars:
+  R_RunRequest : derived:Standard.R_TRIG
+  R_RunRequest_Q : BOOL
+  F_RunRequest : derived:Standard.F_TRIG
+  F_RunRequest_Q : BOOL
+  RS_Cycle : derived:Standard.RS
+  TON_AStartup : derived:Standard.TON
+  TON_AStartup_Q : BOOL
+  TON_BStartup : derived:Standard.TON
+  TON_BStartup_Q : BOOL
+  RS_FaultA : derived:Standard.RS
+  RS_FaultB : derived:Standard.RS
+  RS_LeadB : derived:Standard.RS

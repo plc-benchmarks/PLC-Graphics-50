@@ -1,0 +1,125 @@
+POU FBD_MED_008
+LANGUAGE FBD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  Start : BOOL
+  Stop : BOOL
+  Fault : BOOL
+  HighLevel : BOOL
+  TemperatureOK : BOOL
+  MixerReady : BOOL
+outputVars:
+  FillValve : BOOL
+  MixerRun : BOOL
+  Filling : BOOL
+  Mixing : BOOL
+localVars:
+  R_Start : derived:Standard.R_TRIG
+  R_Start_Q : BOOL
+  ReadyToMix : BOOL
+  RS_Filling : derived:Standard.RS
+  RS_Mixing : derived:Standard.RS
+
+=== Network 1: R_TRIG instance R_Start ===
+NODE [2] inVariable Start
+NODE [3] Standard.R_TRIG instance=R_Start exec_order=0
+NODE [4] outVariable R_Start_Q
+EDGE [2].OUT -> [3].CLK
+EDGE [3].Q -> [4].IN
+
+=== Network 2: ReadyToMix ===
+NODE [6] inVariable HighLevel
+NODE [7] inVariable Filling
+NODE [8] inVariable TemperatureOK
+NODE [9] inVariable MixerReady
+NODE [48] AND exec_order=1
+NODE [49] AND exec_order=2
+NODE [10] AND exec_order=3
+NODE [11] outVariable ReadyToMix
+EDGE [6].OUT -> [48].In1
+EDGE [7].OUT -> [48].In2
+EDGE [48].Out1 -> [49].In1
+EDGE [8].OUT -> [49].In2
+EDGE [49].Out1 -> [10].In1
+EDGE [9].OUT -> [10].In2
+EDGE [10].Out1 -> [11].IN
+
+=== Network 3: RS instance RS_Filling ===
+NODE [13] inVariable R_Start_Q
+NODE [14] inVariable Filling
+NODE [15] NOT exec_order=4
+NODE [16] inVariable Mixing
+NODE [17] NOT exec_order=5
+NODE [50] AND exec_order=6
+NODE [18] AND exec_order=7
+NODE [19] inVariable Stop
+NODE [20] inVariable Fault
+NODE [21] inVariable HighLevel
+NODE [51] OR exec_order=8
+NODE [22] OR exec_order=9
+NODE [23] Standard.RS instance=RS_Filling exec_order=10
+NODE [24] outVariable Filling
+EDGE [14].OUT -> [15].In1
+EDGE [16].OUT -> [17].In1
+EDGE [13].OUT -> [50].In1
+EDGE [15].Out1 -> [50].In2
+EDGE [50].Out1 -> [18].In1
+EDGE [17].Out1 -> [18].In2
+EDGE [19].OUT -> [51].In1
+EDGE [20].OUT -> [51].In2
+EDGE [51].Out1 -> [22].In1
+EDGE [21].OUT -> [22].In2
+EDGE [18].Out1 -> [23].SET
+EDGE [22].Out1 -> [23].RESET1
+EDGE [23].Q1 -> [24].IN
+
+=== Network 4: RS instance RS_Mixing ===
+NODE [26] inVariable ReadyToMix
+NODE [27] inVariable Stop
+NODE [28] inVariable Fault
+NODE [29] OR exec_order=11
+NODE [30] Standard.RS instance=RS_Mixing exec_order=12
+NODE [31] outVariable Mixing
+EDGE [27].OUT -> [29].In1
+EDGE [28].OUT -> [29].In2
+EDGE [26].OUT -> [30].SET
+EDGE [29].Out1 -> [30].RESET1
+EDGE [30].Q1 -> [31].IN
+
+=== Network 5: FillValve ===
+NODE [33] inVariable Filling
+NODE [34] inVariable HighLevel
+NODE [35] NOT exec_order=13
+NODE [36] inVariable Fault
+NODE [37] NOT exec_order=14
+NODE [52] AND exec_order=15
+NODE [38] AND exec_order=16
+NODE [39] outVariable FillValve
+EDGE [34].OUT -> [35].In1
+EDGE [36].OUT -> [37].In1
+EDGE [33].OUT -> [52].In1
+EDGE [35].Out1 -> [52].In2
+EDGE [52].Out1 -> [38].In1
+EDGE [37].Out1 -> [38].In2
+EDGE [38].Out1 -> [39].IN
+
+=== Network 6: MixerRun ===
+NODE [41] inVariable Mixing
+NODE [42] inVariable TemperatureOK
+NODE [43] inVariable MixerReady
+NODE [44] inVariable Fault
+NODE [45] NOT exec_order=17
+NODE [53] AND exec_order=18
+NODE [54] AND exec_order=19
+NODE [46] AND exec_order=20
+NODE [47] outVariable MixerRun
+EDGE [44].OUT -> [45].In1
+EDGE [41].OUT -> [53].In1
+EDGE [42].OUT -> [53].In2
+EDGE [53].Out1 -> [54].In1
+EDGE [43].OUT -> [54].In2
+EDGE [54].Out1 -> [46].In1
+EDGE [45].Out1 -> [46].In2
+EDGE [46].Out1 -> [47].IN
+

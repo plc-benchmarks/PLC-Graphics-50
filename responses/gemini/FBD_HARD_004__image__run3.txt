@@ -1,0 +1,17 @@
+Initial analysis focuses on the POU's function block diagram (FBD) networks and declared variables. Inputs, outputs, and local variables are identified, indicating a sequence control mechanism. The intention is to trace the logic flow through each network to understand the control behaviors for each output signal.
+
+
+Examining the RS_Fault block, the analysis confirms reset dominance, which means RESET1 dominates SET, based on the input naming and expected IEC 61131-3 standard. The TON timer instances (TON_PreSpray, TON_Brush, TON_Rinse, TON_Dry) and their respective inputs, preset times, and outputs are also being reviewed. Reset logic in RS_PreSpray has been identified as a critical point for further investigation.
+
+
+PreSpray, Brush, Rinse, Dry.
+- CycleActive should be true while any of PreSpray, Brush, Rinse, or Dry is true.
+- CycleDonePulse should be true only when the Dry timer is done.
+
+Analysis of the RS blocks reveals that RESET1 signals in all of them are built from timer outputs, fault conditions (latched or immediate), emergency stop, and a global reset. These conditions feed the set/reset flip-flops, controlling the process stages. The sequence is PreSpray -> Brush -> Rinse -> Dry, as indicated by the timer interconnections. CycleActive signal shows overall cycle status and CycleDonePulse indicates the completion of the entire cycle when the Dry timer finishes.
+
+
+The start condition sets `PreSpray` true. The sequence progresses through `Brush`, `Rinse`, and `Dry`, each activated by the preceding timer's output. Timer outputs directly control the set/reset flip-flops, implementing the stage transitions. `CycleActive` becomes true upon start and remains true while any stage is active; `CycleDonePulse` asserts for a single scan when the `Dry` timer completes.
+
+
+This POU implements a sequential multi-stage wash sequence comprising pre-spray, brush, rinse, and dry phases managed by reset-dominant bistables and on-delay timers. A fault condition is captured by latched fault output whenever the emergency stop or fault input is active, and it is cleared by a reset signal only if both fault sources are cleared. A new cycle begins on the rising edge of the start button provided a vehicle is present, no sequence stage is currently active, and neither the emergency stop, fault input, nor latched fault is asserted. Once initiated, each stage activates in strict sequence: the pre-spray output runs for a fixed duration of one second; upon timer expiration, pre-spray resets and the brush stage sets to run for two seconds; upon brush timer expiration, brush resets and rinse activates for a duration defined by the rinse time input; upon rinse timer expiration, rinse resets and the dry stage activates for one second. When the drying timer elapses, the dry output resets and, provided no fault or emergency stop condition is present, a single-scan cycle done pulse is emitted because the drying timer output resets on the subsequent scan. The cycle active output remains asserted whenever any of the four sequential stage outputs is active. Any occurrence of an emergency stop, active fault input, latched fault, or manual reset command immediately asserts the dominant reset of every stage bistable, terminating any active phase and preventing further sequence advancement.

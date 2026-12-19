@@ -1,0 +1,31 @@
+inputVars:
+  Pressure : REAL
+  StartOne : REAL := 5
+  StartTwo : REAL := 3
+  StopAll : REAL := 7
+  CompressorAHealthy : BOOL
+  CompressorBHealthy : BOOL
+  FeedbackA : BOOL
+  FeedbackB : BOOL
+  Reset : BOOL
+  SecondDelay : TIME := T#3s
+  StaggerTime : TIME := T#2s
+  MinOffTime : TIME := T#3s
+outputVars:
+  RunA : BOOL
+  RunB : BOOL
+  FaultA : BOOL
+  FaultB : BOOL
+  HighDemand : BOOL
+localVars:
+  TON_HighDemand : derived:Standard.TON
+  TON_OffA : derived:Standard.TON
+  TON_OffA_Q : BOOL
+  TON_OffB : derived:Standard.TON
+  TON_OffB_Q : BOOL
+  RS_FaultA : derived:Standard.RS
+  RS_FaultB : derived:Standard.RS
+  RS_RunA : derived:Standard.RS
+  TON_Stagger : derived:Standard.TON
+  TON_Stagger_Q : BOOL
+  RS_RunB : derived:Standard.RS

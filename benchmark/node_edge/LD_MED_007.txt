@@ -1,0 +1,218 @@
+POU LD_MED_007
+LANGUAGE LD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  SystemEnable : BOOL
+  ModeButton : BOOL
+  Reset : BOOL
+outputVars:
+  LampA : BOOL
+  LampB : BOOL
+  FastMode : BOOL
+  PhaseB : BOOL
+localVars:
+  R_Mode : derived:Standard.R_TRIG
+  R_Mode_Q : BOOL
+  RS_FastMode : derived:Standard.RS
+  HalfPeriod : TIME
+  TON_NormalA : derived:Standard.TON
+  TON_NormalA_Q : BOOL
+  TON_NormalB : derived:Standard.TON
+  TON_NormalB_Q : BOOL
+  TON_FastA : derived:Standard.TON
+  TON_FastA_Q : BOOL
+  TON_FastB : derived:Standard.TON
+  TON_FastB_Q : BOOL
+  RS_PhaseB : derived:Standard.RS
+
+=== Network 1: R_TRIG instance R_Mode ===
+NODE [2] inVariable ModeButton
+NODE [3] Standard.R_TRIG instance=R_Mode exec_order=0
+NODE [4] coil R_Mode_Q
+EDGE [2].OUT -> [3].CLK
+EDGE [3].Q -> [4].IN
+
+=== Network 2: RS instance RS_FastMode ===
+NODE [6] inVariable R_Mode_Q
+NODE [7] inVariable FastMode
+NODE [8] NOT exec_order=1
+NODE [9] AND exec_order=2
+NODE [10] inVariable Reset
+NODE [11] inVariable R_Mode_Q
+NODE [12] inVariable FastMode
+NODE [13] AND exec_order=3
+NODE [14] OR exec_order=4
+NODE [15] Standard.RS instance=RS_FastMode exec_order=5
+NODE [16] coil FastMode
+EDGE [7].OUT -> [8].In1
+EDGE [6].OUT -> [9].In1
+EDGE [8].Out1 -> [9].In2
+EDGE [11].OUT -> [13].In1
+EDGE [12].OUT -> [13].In2
+EDGE [10].OUT -> [14].In1
+EDGE [13].Out1 -> [14].In2
+EDGE [9].Out1 -> [15].SET
+EDGE [14].Out1 -> [15].RESET1
+EDGE [15].Q1 -> [16].IN
+
+=== Network 3: HalfPeriod ===
+NODE [18] inVariable T#500ms
+NODE [19] outVariable HalfPeriod
+EDGE [18].OUT -> [19].IN
+
+=== Network 4: TON instance TON_NormalA ===
+NODE [21] inVariable SystemEnable
+NODE [22] inVariable FastMode
+NODE [23] NOT exec_order=6
+NODE [24] inVariable PhaseB
+NODE [25] NOT exec_order=7
+NODE [2147483647] AND exec_order=8
+NODE [26] AND exec_order=9
+NODE [27] inVariable T#1s
+NODE [28] Standard.TON instance=TON_NormalA exec_order=10
+NODE [29] coil TON_NormalA_Q
+EDGE [22].OUT -> [23].In1
+EDGE [24].OUT -> [25].In1
+EDGE [21].OUT -> [2147483647].In1
+EDGE [23].Out1 -> [2147483647].In2
+EDGE [2147483647].Out1 -> [26].In1
+EDGE [25].Out1 -> [26].In2
+EDGE [26].Out1 -> [28].IN
+EDGE [27].OUT -> [28].PT
+EDGE [28].Q -> [29].IN
+
+=== Network 5: TON instance TON_NormalB ===
+NODE [31] inVariable SystemEnable
+NODE [32] inVariable FastMode
+NODE [33] NOT exec_order=11
+NODE [34] inVariable PhaseB
+NODE [2147483648] AND exec_order=12
+NODE [35] AND exec_order=13
+NODE [36] inVariable T#1s
+NODE [37] Standard.TON instance=TON_NormalB exec_order=14
+NODE [38] coil TON_NormalB_Q
+EDGE [32].OUT -> [33].In1
+EDGE [31].OUT -> [2147483648].In1
+EDGE [33].Out1 -> [2147483648].In2
+EDGE [2147483648].Out1 -> [35].In1
+EDGE [34].OUT -> [35].In2
+EDGE [35].Out1 -> [37].IN
+EDGE [36].OUT -> [37].PT
+EDGE [37].Q -> [38].IN
+
+=== Network 6: TON instance TON_FastA ===
+NODE [40] inVariable SystemEnable
+NODE [41] inVariable FastMode
+NODE [42] inVariable PhaseB
+NODE [43] NOT exec_order=15
+NODE [2147483649] AND exec_order=16
+NODE [44] AND exec_order=17
+NODE [45] inVariable T#500ms
+NODE [46] Standard.TON instance=TON_FastA exec_order=18
+NODE [47] coil TON_FastA_Q
+EDGE [42].OUT -> [43].In1
+EDGE [40].OUT -> [2147483649].In1
+EDGE [41].OUT -> [2147483649].In2
+EDGE [2147483649].Out1 -> [44].In1
+EDGE [43].Out1 -> [44].In2
+EDGE [44].Out1 -> [46].IN
+EDGE [45].OUT -> [46].PT
+EDGE [46].Q -> [47].IN
+
+=== Network 7: TON instance TON_FastB ===
+NODE [49] inVariable SystemEnable
+NODE [50] inVariable FastMode
+NODE [51] inVariable PhaseB
+NODE [2147483650] AND exec_order=19
+NODE [52] AND exec_order=20
+NODE [53] inVariable T#500ms
+NODE [54] Standard.TON instance=TON_FastB exec_order=21
+NODE [55] coil TON_FastB_Q
+EDGE [49].OUT -> [2147483650].In1
+EDGE [50].OUT -> [2147483650].In2
+EDGE [2147483650].Out1 -> [52].In1
+EDGE [51].OUT -> [52].In2
+EDGE [52].Out1 -> [54].IN
+EDGE [53].OUT -> [54].PT
+EDGE [54].Q -> [55].IN
+
+=== Network 8: RS instance RS_PhaseB ===
+NODE [57] inVariable TON_NormalA_Q
+NODE [58] inVariable TON_NormalB_Q
+NODE [59] inVariable TON_FastA_Q
+NODE [60] inVariable TON_FastB_Q
+NODE [2147483651] OR exec_order=22
+NODE [2147483652] OR exec_order=23
+NODE [61] OR exec_order=24
+NODE [62] inVariable PhaseB
+NODE [63] NOT exec_order=25
+NODE [64] inVariable R_Mode_Q
+NODE [65] NOT exec_order=26
+NODE [2147483653] AND exec_order=27
+NODE [66] AND exec_order=28
+NODE [67] inVariable SystemEnable
+NODE [68] NOT exec_order=29
+NODE [69] inVariable Reset
+NODE [70] inVariable R_Mode_Q
+NODE [71] inVariable TON_NormalA_Q
+NODE [72] inVariable TON_NormalB_Q
+NODE [73] inVariable TON_FastA_Q
+NODE [74] inVariable TON_FastB_Q
+NODE [2147483654] OR exec_order=30
+NODE [2147483655] OR exec_order=31
+NODE [75] OR exec_order=32
+NODE [76] inVariable PhaseB
+NODE [77] AND exec_order=33
+NODE [2147483656] OR exec_order=34
+NODE [2147483657] OR exec_order=35
+NODE [78] OR exec_order=36
+NODE [79] Standard.RS instance=RS_PhaseB exec_order=37
+NODE [80] coil PhaseB
+EDGE [57].OUT -> [2147483651].In1
+EDGE [58].OUT -> [2147483651].In2
+EDGE [2147483651].Out1 -> [2147483652].In1
+EDGE [59].OUT -> [2147483652].In2
+EDGE [2147483652].Out1 -> [61].In1
+EDGE [60].OUT -> [61].In2
+EDGE [62].OUT -> [63].In1
+EDGE [64].OUT -> [65].In1
+EDGE [61].Out1 -> [2147483653].In1
+EDGE [63].Out1 -> [2147483653].In2
+EDGE [2147483653].Out1 -> [66].In1
+EDGE [65].Out1 -> [66].In2
+EDGE [67].OUT -> [68].In1
+EDGE [71].OUT -> [2147483654].In1
+EDGE [72].OUT -> [2147483654].In2
+EDGE [2147483654].Out1 -> [2147483655].In1
+EDGE [73].OUT -> [2147483655].In2
+EDGE [2147483655].Out1 -> [75].In1
+EDGE [74].OUT -> [75].In2
+EDGE [75].Out1 -> [77].In1
+EDGE [76].OUT -> [77].In2
+EDGE [68].Out1 -> [2147483656].In1
+EDGE [69].OUT -> [2147483656].In2
+EDGE [2147483656].Out1 -> [2147483657].In1
+EDGE [70].OUT -> [2147483657].In2
+EDGE [2147483657].Out1 -> [78].In1
+EDGE [77].Out1 -> [78].In2
+EDGE [66].Out1 -> [79].SET
+EDGE [78].Out1 -> [79].RESET1
+EDGE [79].Q1 -> [80].IN
+
+=== Network 9: LampA ===
+NODE [82] contact SystemEnable
+NODE [83] contact NOT PhaseB
+NODE [84] coil LampA
+EDGE [0].OUT -> [82].IN
+EDGE [82].OUT -> [83].IN
+EDGE [83].OUT -> [84].IN
+
+=== Network 10: LampB ===
+NODE [86] contact SystemEnable
+NODE [87] contact PhaseB
+NODE [88] coil LampB
+EDGE [0].OUT -> [86].IN
+EDGE [86].OUT -> [87].IN
+EDGE [87].OUT -> [88].IN
+

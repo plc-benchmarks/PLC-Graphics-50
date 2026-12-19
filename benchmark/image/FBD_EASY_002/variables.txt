@@ -1,0 +1,12 @@
+inputVars:
+  LevelHigh : BOOL
+  SensorValid : BOOL
+  AutoMode : BOOL
+  ConfirmTime : TIME := T#2s
+outputVars:
+  HighLevelAlarm : BOOL
+  AlarmQualified : BOOL
+  AlarmMasked : BOOL
+localVars:
+  TON_HighLevel : derived:Standard.TON
+  TON_HighLevel_Q : BOOL

@@ -1,0 +1,42 @@
+inputVars:
+  OrderButton : BOOL
+  TemperatureOK : BOOL
+  GrindPulse : BOOL
+  DoseTarget : WORD := WORD#5
+  WaterOK : BOOL
+  DoorClosed : BOOL
+  Cancel : BOOL
+  Reset : BOOL
+  BrewTime : TIME := T#3s
+  CupDetected : BOOL
+outputVars:
+  Heating : BOOL
+  Grinding : BOOL
+  ExtractionPump : BOOL
+  Dispense : BOOL
+  DonePulse : BOOL
+  FaultLatched : BOOL
+  CycleActive : BOOL
+  StagePreheat : BOOL
+  StageGrind : BOOL
+  StageExtract : BOOL
+  StageDispense : BOOL
+localVars:
+  GrindDone : BOOL
+  ExtractDone : BOOL
+  GrindCount : WORD
+  R_Order : derived:Standard.R_TRIG
+  R_Order_Q : BOOL
+  R_Grind : derived:Standard.R_TRIG
+  R_Grind_Q : BOOL
+  RS_Fault : derived:Standard.RS
+  GoGrind : BOOL
+  GoExtract : BOOL
+  GoDispense : BOOL
+  CoffeeDoneEvent : BOOL
+  RS_Preheat : derived:Standard.RS
+  RS_Grind : derived:Standard.RS
+  CTU_Dose : derived:Standard.CTU
+  RS_Extract : derived:Standard.RS
+  TON_Extract : derived:Standard.TON
+  RS_Dispense : derived:Standard.RS

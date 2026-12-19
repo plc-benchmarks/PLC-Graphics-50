@@ -1,0 +1,34 @@
+POU FBD_EASY_005
+LANGUAGE FBD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  Healthy : BOOL
+  Acknowledge : BOOL
+outputVars:
+  FaultLatched : BOOL
+  FaultEvent : BOOL
+localVars:
+  F_Health : derived:Standard.F_TRIG
+  RS_Fault : derived:Standard.RS
+
+=== Network 1: F_TRIG instance F_Health ===
+NODE [2] inVariable Healthy
+NODE [3] Standard.F_TRIG instance=F_Health exec_order=0
+NODE [4] outVariable FaultEvent
+EDGE [2].OUT -> [3].CLK
+EDGE [3].Q -> [4].IN
+
+=== Network 2: RS instance RS_Fault ===
+NODE [6] inVariable FaultEvent
+NODE [7] inVariable Healthy
+NODE [8] inVariable Acknowledge
+NODE [9] AND exec_order=1
+NODE [10] Standard.RS instance=RS_Fault exec_order=2
+NODE [11] outVariable FaultLatched
+EDGE [7].OUT -> [9].In1
+EDGE [8].OUT -> [9].In2
+EDGE [6].OUT -> [10].SET
+EDGE [9].Out1 -> [10].RESET1
+EDGE [10].Q1 -> [11].IN
+

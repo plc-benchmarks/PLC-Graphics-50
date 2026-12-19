@@ -1,0 +1,115 @@
+POU FBD_MED_002
+LANGUAGE FBD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  ItemPresent : BOOL
+  SensorsValid : BOOL
+  Size : REAL
+  Weight : REAL
+  SizeMaxA : REAL := 200
+  SizeRejectLimit : REAL := 500
+  WeightMin : REAL := 1
+  WeightMax : REAL := 50
+outputVars:
+  RouteA : BOOL
+  RouteB : BOOL
+  RejectItem : BOOL
+
+=== Network 1: RouteA ===
+NODE [2] inVariable ItemPresent
+NODE [3] inVariable SensorsValid
+NODE [4] inVariable Weight
+NODE [5] inVariable WeightMin
+NODE [6] GE exec_order=0
+NODE [7] inVariable Weight
+NODE [8] inVariable WeightMax
+NODE [9] LE exec_order=1
+NODE [10] inVariable Size
+NODE [11] inVariable SizeRejectLimit
+NODE [12] LE exec_order=2
+NODE [13] inVariable Size
+NODE [14] inVariable SizeMaxA
+NODE [15] LE exec_order=3
+NODE [43] AND exec_order=4
+NODE [44] AND exec_order=5
+NODE [45] AND exec_order=6
+NODE [46] AND exec_order=7
+NODE [16] AND exec_order=8
+NODE [17] outVariable RouteA
+EDGE [4].OUT -> [6].In1
+EDGE [5].OUT -> [6].In2
+EDGE [7].OUT -> [9].In1
+EDGE [8].OUT -> [9].In2
+EDGE [10].OUT -> [12].In1
+EDGE [11].OUT -> [12].In2
+EDGE [13].OUT -> [15].In1
+EDGE [14].OUT -> [15].In2
+EDGE [2].OUT -> [43].In1
+EDGE [3].OUT -> [43].In2
+EDGE [43].Out1 -> [44].In1
+EDGE [6].Out1 -> [44].In2
+EDGE [44].Out1 -> [45].In1
+EDGE [9].Out1 -> [45].In2
+EDGE [45].Out1 -> [46].In1
+EDGE [12].Out1 -> [46].In2
+EDGE [46].Out1 -> [16].In1
+EDGE [15].Out1 -> [16].In2
+EDGE [16].Out1 -> [17].IN
+
+=== Network 2: RouteB ===
+NODE [19] inVariable ItemPresent
+NODE [20] inVariable SensorsValid
+NODE [21] inVariable Weight
+NODE [22] inVariable WeightMin
+NODE [23] GE exec_order=9
+NODE [24] inVariable Weight
+NODE [25] inVariable WeightMax
+NODE [26] LE exec_order=10
+NODE [27] inVariable Size
+NODE [28] inVariable SizeRejectLimit
+NODE [29] LE exec_order=11
+NODE [30] inVariable Size
+NODE [31] inVariable SizeMaxA
+NODE [32] GT exec_order=12
+NODE [47] AND exec_order=13
+NODE [48] AND exec_order=14
+NODE [49] AND exec_order=15
+NODE [50] AND exec_order=16
+NODE [33] AND exec_order=17
+NODE [34] outVariable RouteB
+EDGE [21].OUT -> [23].In1
+EDGE [22].OUT -> [23].In2
+EDGE [24].OUT -> [26].In1
+EDGE [25].OUT -> [26].In2
+EDGE [27].OUT -> [29].In1
+EDGE [28].OUT -> [29].In2
+EDGE [30].OUT -> [32].In1
+EDGE [31].OUT -> [32].In2
+EDGE [19].OUT -> [47].In1
+EDGE [20].OUT -> [47].In2
+EDGE [47].Out1 -> [48].In1
+EDGE [23].Out1 -> [48].In2
+EDGE [48].Out1 -> [49].In1
+EDGE [26].Out1 -> [49].In2
+EDGE [49].Out1 -> [50].In1
+EDGE [29].Out1 -> [50].In2
+EDGE [50].Out1 -> [33].In1
+EDGE [32].Out1 -> [33].In2
+EDGE [33].Out1 -> [34].IN
+
+=== Network 3: RejectItem ===
+NODE [36] inVariable ItemPresent
+NODE [37] inVariable RouteA
+NODE [38] inVariable RouteB
+NODE [39] OR exec_order=18
+NODE [40] NOT exec_order=19
+NODE [41] AND exec_order=20
+NODE [42] outVariable RejectItem
+EDGE [37].OUT -> [39].In1
+EDGE [38].OUT -> [39].In2
+EDGE [39].Out1 -> [40].In1
+EDGE [36].OUT -> [41].In1
+EDGE [40].Out1 -> [41].In2
+EDGE [41].Out1 -> [42].IN
+

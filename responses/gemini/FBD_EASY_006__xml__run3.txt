@@ -1,0 +1,7 @@
+I'm thinking through how to approach this.
+
+
+The system defines valve states based on input signals and logical combinations. `CommandConflict` is TRUE only when both `ClampRequest` and `ReleaseRequest` are simultaneously TRUE. `ClampValve` is activated when `ClampRequest`, `SafetyZoneClear`, and `PressureOK` are TRUE, but `ReleaseRequest` is FALSE. Similarly, `ReleaseValve` becomes TRUE when `ReleaseRequest`, `MachineStopped`, and `ClampFeedback` are TRUE, provided `ClampRequest` is FALSE.
+
+
+The program executes stateless combinational logic to evaluate request conflicts and drive two valve command outputs based on input interlocks. It sets the output CommandConflict to TRUE whenever both ClampRequest and ReleaseRequest are simultaneously active, and FALSE otherwise. The ClampValve output is energized TRUE only when ClampRequest, SafetyZoneClear, and PressureOK are all TRUE while ReleaseRequest is FALSE; if any of these conditions are not met, ClampValve is set to FALSE. Similarly, the ReleaseValve output is energized TRUE only when ReleaseRequest, MachineStopped, and the physical sensor feedback ClampFeedback are all TRUE while ClampRequest is FALSE; otherwise, ReleaseValve evaluates to FALSE. Because the logic contains no latches, timers, or internal state storage, each output is re-evaluated and directly assigned on every scan cycle solely according to the immediate status of its respective input conditions.

@@ -1,0 +1,71 @@
+POU LD_MED_013
+LANGUAGE LD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  ConveyorEnable : BOOL
+  Encoder : BOOL
+  Defect : BOOL
+  Reset : BOOL
+outputVars:
+  TrackWord : WORD
+  RejectPulse : BOOL
+localVars:
+  R_Encoder : derived:Standard.R_TRIG
+  R_Encoder_Q : BOOL
+
+=== Network 1: R_TRIG instance R_Encoder ===
+NODE [2] inVariable Encoder
+NODE [3] Standard.R_TRIG instance=R_Encoder exec_order=0
+NODE [4] coil R_Encoder_Q
+EDGE [2].OUT -> [3].CLK
+EDGE [3].Q -> [4].IN
+
+=== Network 2: TrackWord ===
+NODE [6] inVariable Reset
+NODE [7] inVariable R_Encoder_Q
+NODE [8] inVariable TrackWord
+NODE [9] inVariable TrackWord
+NODE [10] inVariable 1
+NODE [11] SHL exec_order=1
+NODE [12] inVariable Defect
+NODE [13] inVariable R_Encoder_Q
+NODE [14] AND exec_order=2
+NODE [15] BOOL_TO_WORD exec_order=3
+NODE [16] OR exec_order=4
+NODE [17] SEL exec_order=5
+NODE [18] inVariable WORD#0
+NODE [19] SEL exec_order=6
+NODE [20] outVariable TrackWord
+EDGE [9].OUT -> [11].In1
+EDGE [10].OUT -> [11].In2
+EDGE [12].OUT -> [14].In1
+EDGE [13].OUT -> [14].In2
+EDGE [14].Out1 -> [15].In1
+EDGE [11].Out1 -> [16].In1
+EDGE [15].Out1 -> [16].In2
+EDGE [7].OUT -> [17].In1
+EDGE [8].OUT -> [17].In2
+EDGE [16].Out1 -> [17].In3
+EDGE [6].OUT -> [19].In1
+EDGE [17].Out1 -> [19].In2
+EDGE [18].OUT -> [19].In3
+EDGE [19].Out1 -> [20].IN
+
+=== Network 3: RejectPulse ===
+NODE [22] inVariable R_Encoder_Q
+NODE [23] inVariable TrackWord
+NODE [24] inVariable WORD#16#0010
+NODE [25] AND exec_order=7
+NODE [26] inVariable WORD#0
+NODE [27] NE exec_order=8
+NODE [28] AND exec_order=9
+NODE [29] coil RejectPulse
+EDGE [23].OUT -> [25].In1
+EDGE [24].OUT -> [25].In2
+EDGE [25].Out1 -> [27].In1
+EDGE [26].OUT -> [27].In2
+EDGE [22].OUT -> [28].In1
+EDGE [27].Out1 -> [28].In2
+EDGE [28].Out1 -> [29].IN
+

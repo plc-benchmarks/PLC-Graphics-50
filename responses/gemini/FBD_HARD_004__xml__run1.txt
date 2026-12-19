@@ -1,0 +1,15 @@
+Initial analysis focuses on the FBD program `FBD_HARD_004`. The inputs, outputs, and local variables are identified, indicating a control system, likely for an automated process. The initial `RinseTime` of T#1s is noted as a parameter to watch.
+
+
+The program's logic appears to implement a sequential control system with timers and latches for various stages (PreSpray, Brush, Rinse, Dry). A reset-dominant latch (`RS_Fault`) handles fault conditions, and its output (`FaultLatched`) affects the sequencing. The start signal triggers the sequence, conditional on vehicle presence and the absence of any active stage or fault. Incorrectly parsed reset condition spotted in the logic for `RS_PreSpray`. The reset seems overly complex and potentially incorrect.
+
+
+Examining the `RS` latches for PreSpray, Brush, Rinse, and Dry, a consistent pattern emerges for setting and resetting the stages. The `SET` condition confirms stage activation based on the previous stage's timer completion and absence of faults. The `RESET1` condition, however, appears complex. It resets the latch if the stage's timer is active, any fault is present, or a `Reset` signal is active.
+
+The scan order is critical. Timers evaluate before the RS flip-flops. This timing dependency is key to understanding the sequential operation and fault response. The state machine relies on this ordering.
+
+
+The sequential operation depends on the scan order: timers then latches. The timers (`TON_...`) control stage durations and directly trigger the subsequent stage latches (`RS_...`) in the same scan. The latches immediately reset the current stage and set the next one based on timer expiration and absence of faults. Fault conditions can immediately reset any active stage.
+
+
+This program implements a sequential four-stage process control sequence consisting of pre-spray, brush, rinse, and dry phases, coordinated by reset-dominant bistable function blocks and on-delay timers. A latched fault status is asserted and retained whenever an emergency stop or general fault input is detected, and it can only be cleared by activating the reset input while both fault conditions are absent. A new sequence is initiated on the rising edge of the start button provided a vehicle is detected present, no active stage output is currently asserted, and no fault, emergency stop, or latched fault condition exists, which sets the pre-spray stage active. Each stage runs for a specified duration—pre-spray for one second, brush for two seconds, rinse for a configurable rinse time defaulting to one second, and dry for one second—with each timer’s completion resetting the current stage and immediately setting the next stage in execution sequence. If a reset is commanded, or if any fault, emergency stop, or latched fault condition is present, all active stages are forced off via their reset inputs. Upon completion of the dry timer under healthy conditions, a cycle done pulse output is asserted for one scan cycle as the dry stage resets, while an overall cycle active output continuously indicates whether any of the four process stage outputs is currently energized.

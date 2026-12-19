@@ -1,0 +1,17 @@
+inputVars:
+  AutoMode : BOOL
+  AutoDemand : BOOL
+  ManualStart : BOOL
+  Stop : BOOL
+  Overload : BOOL
+  SafetyOK : BOOL
+  ResetFault : BOOL
+outputVars:
+  FaultLatched : BOOL
+  ManualHeld : BOOL
+  MotorRun : BOOL
+localVars:
+  RS_Fault : derived:Standard.RS
+  R_Manual : derived:Standard.R_TRIG
+  R_Manual_Q : BOOL
+  RS_Manual : derived:Standard.RS

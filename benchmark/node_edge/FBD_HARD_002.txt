@@ -1,0 +1,416 @@
+POU FBD_HARD_002
+LANGUAGE FBD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  CommonPermit : BOOL
+  GridReady : BOOL
+  UPSReady : BOOL
+  GenReady : BOOL
+  GenIsolated : BOOL
+  ExhaustOK : BOOL
+  GridVoltage : DINT
+  GridFrequency : DINT
+  GenVoltage : DINT
+  GenFrequency : DINT
+  UPSSOC : DINT
+  SOCLimit : DINT := 20
+  GridCapacityKW : DINT
+  UPSCapacityKW : DINT
+  GenCapacityKW : DINT
+  CriticalKW : DINT := 10
+  EssentialKW : DINT := 10
+  OptionalKW : DINT := 5
+  VoltageMin : DINT := 360
+  VoltageMax : DINT := 420
+  FrequencyMin : DINT := 49
+  FrequencyMax : DINT := 51
+outputVars:
+  GridSelect : BOOL
+  UPSSelect : BOOL
+  GenSelect : BOOL
+  CriticalEnable : BOOL
+  EssentialEnable : BOOL
+  OptionalEnable : BOOL
+  CriticalUnserved : BOOL
+  EssentialShed : BOOL
+  OptionalShed : BOOL
+  SelectedTier : DINT
+localVars:
+  TierG : DINT
+  TierU : DINT
+  TierN : DINT
+
+=== Network 1: TierG ===
+NODE [2] inVariable CommonPermit
+NODE [3] inVariable GridReady
+NODE [4] inVariable GridVoltage
+NODE [5] inVariable VoltageMin
+NODE [6] GE exec_order=0
+NODE [7] inVariable GridVoltage
+NODE [8] inVariable VoltageMax
+NODE [9] LE exec_order=1
+NODE [10] inVariable GridFrequency
+NODE [11] inVariable FrequencyMin
+NODE [12] GE exec_order=2
+NODE [13] inVariable GridFrequency
+NODE [14] inVariable FrequencyMax
+NODE [15] LE exec_order=3
+NODE [16] inVariable GridCapacityKW
+NODE [17] inVariable CriticalKW
+NODE [18] GE exec_order=4
+NODE [178] AND exec_order=5
+NODE [179] AND exec_order=6
+NODE [180] AND exec_order=7
+NODE [181] AND exec_order=8
+NODE [182] AND exec_order=9
+NODE [19] AND exec_order=10
+NODE [20] inVariable 0
+NODE [21] inVariable GridCapacityKW
+NODE [22] inVariable CriticalKW
+NODE [23] inVariable EssentialKW
+NODE [24] ADD exec_order=11
+NODE [25] GE exec_order=12
+NODE [26] inVariable 1
+NODE [27] inVariable GridCapacityKW
+NODE [28] inVariable CriticalKW
+NODE [29] inVariable EssentialKW
+NODE [30] ADD exec_order=13
+NODE [31] inVariable OptionalKW
+NODE [32] ADD exec_order=14
+NODE [33] GE exec_order=15
+NODE [34] inVariable 2
+NODE [35] inVariable 3
+NODE [36] SEL exec_order=16
+NODE [37] SEL exec_order=17
+NODE [38] SEL exec_order=18
+NODE [39] outVariable TierG
+EDGE [4].OUT -> [6].In1
+EDGE [5].OUT -> [6].In2
+EDGE [7].OUT -> [9].In1
+EDGE [8].OUT -> [9].In2
+EDGE [10].OUT -> [12].In1
+EDGE [11].OUT -> [12].In2
+EDGE [13].OUT -> [15].In1
+EDGE [14].OUT -> [15].In2
+EDGE [16].OUT -> [18].In1
+EDGE [17].OUT -> [18].In2
+EDGE [2].OUT -> [178].In1
+EDGE [3].OUT -> [178].In2
+EDGE [178].Out1 -> [179].In1
+EDGE [6].Out1 -> [179].In2
+EDGE [179].Out1 -> [180].In1
+EDGE [9].Out1 -> [180].In2
+EDGE [180].Out1 -> [181].In1
+EDGE [12].Out1 -> [181].In2
+EDGE [181].Out1 -> [182].In1
+EDGE [15].Out1 -> [182].In2
+EDGE [182].Out1 -> [19].In1
+EDGE [18].Out1 -> [19].In2
+EDGE [22].OUT -> [24].In1
+EDGE [23].OUT -> [24].In2
+EDGE [21].OUT -> [25].In1
+EDGE [24].Out1 -> [25].In2
+EDGE [28].OUT -> [30].In1
+EDGE [29].OUT -> [30].In2
+EDGE [30].Out1 -> [32].In1
+EDGE [31].OUT -> [32].In2
+EDGE [27].OUT -> [33].In1
+EDGE [32].Out1 -> [33].In2
+EDGE [33].Out1 -> [36].In1
+EDGE [34].OUT -> [36].In2
+EDGE [35].OUT -> [36].In3
+EDGE [25].Out1 -> [37].In1
+EDGE [26].OUT -> [37].In2
+EDGE [36].Out1 -> [37].In3
+EDGE [19].Out1 -> [38].In1
+EDGE [20].OUT -> [38].In2
+EDGE [37].Out1 -> [38].In3
+EDGE [38].Out1 -> [39].IN
+
+=== Network 2: TierU ===
+NODE [41] inVariable CommonPermit
+NODE [42] inVariable UPSReady
+NODE [43] inVariable UPSSOC
+NODE [44] inVariable SOCLimit
+NODE [45] GE exec_order=19
+NODE [46] inVariable UPSCapacityKW
+NODE [47] inVariable CriticalKW
+NODE [48] GE exec_order=20
+NODE [183] AND exec_order=21
+NODE [184] AND exec_order=22
+NODE [49] AND exec_order=23
+NODE [50] inVariable 0
+NODE [51] inVariable UPSCapacityKW
+NODE [52] inVariable CriticalKW
+NODE [53] inVariable EssentialKW
+NODE [54] ADD exec_order=24
+NODE [55] GE exec_order=25
+NODE [56] inVariable 1
+NODE [57] inVariable UPSCapacityKW
+NODE [58] inVariable CriticalKW
+NODE [59] inVariable EssentialKW
+NODE [60] ADD exec_order=26
+NODE [61] inVariable OptionalKW
+NODE [62] ADD exec_order=27
+NODE [63] GE exec_order=28
+NODE [64] inVariable 2
+NODE [65] inVariable 3
+NODE [66] SEL exec_order=29
+NODE [67] SEL exec_order=30
+NODE [68] SEL exec_order=31
+NODE [69] outVariable TierU
+EDGE [43].OUT -> [45].In1
+EDGE [44].OUT -> [45].In2
+EDGE [46].OUT -> [48].In1
+EDGE [47].OUT -> [48].In2
+EDGE [41].OUT -> [183].In1
+EDGE [42].OUT -> [183].In2
+EDGE [183].Out1 -> [184].In1
+EDGE [45].Out1 -> [184].In2
+EDGE [184].Out1 -> [49].In1
+EDGE [48].Out1 -> [49].In2
+EDGE [52].OUT -> [54].In1
+EDGE [53].OUT -> [54].In2
+EDGE [51].OUT -> [55].In1
+EDGE [54].Out1 -> [55].In2
+EDGE [58].OUT -> [60].In1
+EDGE [59].OUT -> [60].In2
+EDGE [60].Out1 -> [62].In1
+EDGE [61].OUT -> [62].In2
+EDGE [57].OUT -> [63].In1
+EDGE [62].Out1 -> [63].In2
+EDGE [63].Out1 -> [66].In1
+EDGE [64].OUT -> [66].In2
+EDGE [65].OUT -> [66].In3
+EDGE [55].Out1 -> [67].In1
+EDGE [56].OUT -> [67].In2
+EDGE [66].Out1 -> [67].In3
+EDGE [49].Out1 -> [68].In1
+EDGE [50].OUT -> [68].In2
+EDGE [67].Out1 -> [68].In3
+EDGE [68].Out1 -> [69].IN
+
+=== Network 3: TierN ===
+NODE [71] inVariable CommonPermit
+NODE [72] inVariable GenReady
+NODE [73] inVariable GenIsolated
+NODE [74] inVariable ExhaustOK
+NODE [75] inVariable GenVoltage
+NODE [76] inVariable VoltageMin
+NODE [77] GE exec_order=32
+NODE [78] inVariable GenVoltage
+NODE [79] inVariable VoltageMax
+NODE [80] LE exec_order=33
+NODE [81] inVariable GenFrequency
+NODE [82] inVariable FrequencyMin
+NODE [83] GE exec_order=34
+NODE [84] inVariable GenFrequency
+NODE [85] inVariable FrequencyMax
+NODE [86] LE exec_order=35
+NODE [87] inVariable GenCapacityKW
+NODE [88] inVariable CriticalKW
+NODE [89] GE exec_order=36
+NODE [185] AND exec_order=37
+NODE [186] AND exec_order=38
+NODE [187] AND exec_order=39
+NODE [188] AND exec_order=40
+NODE [189] AND exec_order=41
+NODE [190] AND exec_order=42
+NODE [191] AND exec_order=43
+NODE [90] AND exec_order=44
+NODE [91] inVariable 0
+NODE [92] inVariable GenCapacityKW
+NODE [93] inVariable CriticalKW
+NODE [94] inVariable EssentialKW
+NODE [95] ADD exec_order=45
+NODE [96] GE exec_order=46
+NODE [97] inVariable 1
+NODE [98] inVariable GenCapacityKW
+NODE [99] inVariable CriticalKW
+NODE [100] inVariable EssentialKW
+NODE [101] ADD exec_order=47
+NODE [102] inVariable OptionalKW
+NODE [103] ADD exec_order=48
+NODE [104] GE exec_order=49
+NODE [105] inVariable 2
+NODE [106] inVariable 3
+NODE [107] SEL exec_order=50
+NODE [108] SEL exec_order=51
+NODE [109] SEL exec_order=52
+NODE [110] outVariable TierN
+EDGE [75].OUT -> [77].In1
+EDGE [76].OUT -> [77].In2
+EDGE [78].OUT -> [80].In1
+EDGE [79].OUT -> [80].In2
+EDGE [81].OUT -> [83].In1
+EDGE [82].OUT -> [83].In2
+EDGE [84].OUT -> [86].In1
+EDGE [85].OUT -> [86].In2
+EDGE [87].OUT -> [89].In1
+EDGE [88].OUT -> [89].In2
+EDGE [71].OUT -> [185].In1
+EDGE [72].OUT -> [185].In2
+EDGE [185].Out1 -> [186].In1
+EDGE [73].OUT -> [186].In2
+EDGE [186].Out1 -> [187].In1
+EDGE [74].OUT -> [187].In2
+EDGE [187].Out1 -> [188].In1
+EDGE [77].Out1 -> [188].In2
+EDGE [188].Out1 -> [189].In1
+EDGE [80].Out1 -> [189].In2
+EDGE [189].Out1 -> [190].In1
+EDGE [83].Out1 -> [190].In2
+EDGE [190].Out1 -> [191].In1
+EDGE [86].Out1 -> [191].In2
+EDGE [191].Out1 -> [90].In1
+EDGE [89].Out1 -> [90].In2
+EDGE [93].OUT -> [95].In1
+EDGE [94].OUT -> [95].In2
+EDGE [92].OUT -> [96].In1
+EDGE [95].Out1 -> [96].In2
+EDGE [99].OUT -> [101].In1
+EDGE [100].OUT -> [101].In2
+EDGE [101].Out1 -> [103].In1
+EDGE [102].OUT -> [103].In2
+EDGE [98].OUT -> [104].In1
+EDGE [103].Out1 -> [104].In2
+EDGE [104].Out1 -> [107].In1
+EDGE [105].OUT -> [107].In2
+EDGE [106].OUT -> [107].In3
+EDGE [96].Out1 -> [108].In1
+EDGE [97].OUT -> [108].In2
+EDGE [107].Out1 -> [108].In3
+EDGE [90].Out1 -> [109].In1
+EDGE [91].OUT -> [109].In2
+EDGE [108].Out1 -> [109].In3
+EDGE [109].Out1 -> [110].IN
+
+=== Network 4: SelectedTier ===
+NODE [112] inVariable TierG
+NODE [113] inVariable TierU
+NODE [114] MAX exec_order=53
+NODE [115] inVariable TierN
+NODE [116] MAX exec_order=54
+NODE [117] outVariable SelectedTier
+EDGE [112].OUT -> [114].In1
+EDGE [113].OUT -> [114].In2
+EDGE [114].Out1 -> [116].In1
+EDGE [115].OUT -> [116].In2
+EDGE [116].Out1 -> [117].IN
+
+=== Network 5: GridSelect ===
+NODE [119] inVariable SelectedTier
+NODE [120] inVariable 0
+NODE [121] GT exec_order=55
+NODE [122] inVariable TierG
+NODE [123] inVariable SelectedTier
+NODE [124] EQ exec_order=56
+NODE [125] AND exec_order=57
+NODE [126] outVariable GridSelect
+EDGE [119].OUT -> [121].In1
+EDGE [120].OUT -> [121].In2
+EDGE [122].OUT -> [124].In1
+EDGE [123].OUT -> [124].In2
+EDGE [121].Out1 -> [125].In1
+EDGE [124].Out1 -> [125].In2
+EDGE [125].Out1 -> [126].IN
+
+=== Network 6: UPSSelect ===
+NODE [128] inVariable SelectedTier
+NODE [129] inVariable 0
+NODE [130] GT exec_order=58
+NODE [131] inVariable GridSelect
+NODE [132] NOT exec_order=59
+NODE [133] inVariable TierU
+NODE [134] inVariable SelectedTier
+NODE [135] EQ exec_order=60
+NODE [192] AND exec_order=61
+NODE [136] AND exec_order=62
+NODE [137] outVariable UPSSelect
+EDGE [128].OUT -> [130].In1
+EDGE [129].OUT -> [130].In2
+EDGE [131].OUT -> [132].In1
+EDGE [133].OUT -> [135].In1
+EDGE [134].OUT -> [135].In2
+EDGE [130].Out1 -> [192].In1
+EDGE [132].Out1 -> [192].In2
+EDGE [192].Out1 -> [136].In1
+EDGE [135].Out1 -> [136].In2
+EDGE [136].Out1 -> [137].IN
+
+=== Network 7: GenSelect ===
+NODE [139] inVariable SelectedTier
+NODE [140] inVariable 0
+NODE [141] GT exec_order=63
+NODE [142] inVariable GridSelect
+NODE [143] inVariable UPSSelect
+NODE [144] OR exec_order=64
+NODE [145] NOT exec_order=65
+NODE [146] inVariable TierN
+NODE [147] inVariable SelectedTier
+NODE [148] EQ exec_order=66
+NODE [193] AND exec_order=67
+NODE [149] AND exec_order=68
+NODE [150] outVariable GenSelect
+EDGE [139].OUT -> [141].In1
+EDGE [140].OUT -> [141].In2
+EDGE [142].OUT -> [144].In1
+EDGE [143].OUT -> [144].In2
+EDGE [144].Out1 -> [145].In1
+EDGE [146].OUT -> [148].In1
+EDGE [147].OUT -> [148].In2
+EDGE [141].Out1 -> [193].In1
+EDGE [145].Out1 -> [193].In2
+EDGE [193].Out1 -> [149].In1
+EDGE [148].Out1 -> [149].In2
+EDGE [149].Out1 -> [150].IN
+
+=== Network 8: CriticalEnable ===
+NODE [152] inVariable SelectedTier
+NODE [153] inVariable 1
+NODE [154] GE exec_order=69
+NODE [155] outVariable CriticalEnable
+EDGE [152].OUT -> [154].In1
+EDGE [153].OUT -> [154].In2
+EDGE [154].Out1 -> [155].IN
+
+=== Network 9: EssentialEnable ===
+NODE [157] inVariable SelectedTier
+NODE [158] inVariable 2
+NODE [159] GE exec_order=70
+NODE [160] outVariable EssentialEnable
+EDGE [157].OUT -> [159].In1
+EDGE [158].OUT -> [159].In2
+EDGE [159].Out1 -> [160].IN
+
+=== Network 10: OptionalEnable ===
+NODE [162] inVariable SelectedTier
+NODE [163] inVariable 3
+NODE [164] GE exec_order=71
+NODE [165] outVariable OptionalEnable
+EDGE [162].OUT -> [164].In1
+EDGE [163].OUT -> [164].In2
+EDGE [164].Out1 -> [165].IN
+
+=== Network 11: CriticalUnserved ===
+NODE [167] inVariable CriticalEnable
+NODE [168] NOT exec_order=72
+NODE [169] outVariable CriticalUnserved
+EDGE [167].OUT -> [168].In1
+EDGE [168].Out1 -> [169].IN
+
+=== Network 12: EssentialShed ===
+NODE [171] inVariable EssentialEnable
+NODE [172] NOT exec_order=73
+NODE [173] outVariable EssentialShed
+EDGE [171].OUT -> [172].In1
+EDGE [172].Out1 -> [173].IN
+
+=== Network 13: OptionalShed ===
+NODE [175] inVariable OptionalEnable
+NODE [176] NOT exec_order=74
+NODE [177] outVariable OptionalShed
+EDGE [175].OUT -> [176].In1
+EDGE [176].Out1 -> [177].IN
+

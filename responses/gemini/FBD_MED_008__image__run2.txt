@@ -1,0 +1,32 @@
+Network 3:
+- A `Standard.CTU` instance `CTU_0`.
+- Input `CU` is `R_Start_Q`.
+- Input `R` is `Stop`.
+- Input `PV` is `MixerDuration`.
+- Output `Q` is assigned to `CTU_0_Q`.
+- Output `CV` is assigned to `MixerTimer`.
+
+Network 4:
+- A `Standard.TON` instance `TON_0`.
+- Input `IN` is `CTU_0_Q`.
+- Input `PT` is `MixerDelay`.
+- Output `Q` is assigned to `TON_0_Q`.
+- Output `ET` is assigned to `MixerDelayTimer`.
+
+Network 5:
+- A simple assignment: `MixerStart := TON_0_Q`.
+
+Network 6:
+- A `Standard.R_TRIG` instance `R_Stop`.
+- Input `CLK` is `Stop`.
+- Output `Q` writes to `R_Stop_Q`.
+
+Initial analysis of the provided FBD diagram reveals a mixing sequence control. `R_Start` triggers the start of a sequence based on a condition `Start`. `ReadyToMix` determines the readiness based on various conditions. `CTU_0` counts up with `R_Start_Q`, and is reset with `Stop`, outputting `CTU_0_Q`, which starts `TON_0` after a delay. `MixerStart` is set by `TON_0_Q`. `R_Stop` triggers the stop. The mixing sequence likely requires high-level, filling, temperature, and mixer-ready conditions to be true before it starts the mixing process with the `CTU_0`.
+
+Now I need to investigate the other POUs in the project to understand the logic in the whole control system.
+
+
+`Filling` with an RS flip-flop based on `R_Start_Q`, `Stop`, `Fault`, `HighLevel`, and `Mixing`. `Filling` is set when the start condition is met, and reset by stop, fault, or high-level conditions, also when it's already filling or mixing. `Mixing` is set based on `ReadyToMix` and reset by `Stop` or `Fault`. `Filling` is used for `FillValve` control, and `Mixing` drives `MixerRun`.
+
+
+This program implements a two-stage sequential filling and mixing cycle coordinated by two reset-dominant bistable function blocks (`RS_Filling` and `RS_Mixing`) and a rising-edge trigger (`R_Start`). A rising edge on `Start` generates a single-scan pulse on `R_Start_Q`, which sets the state variable `Filling` via `RS_Filling` provided that neither `Filling` nor `Mixing` is currently active and that reset conditions are absent. While `Filling` is active, output `FillValve` energizes as long as neither `HighLevel` nor `Fault` is present. Prior to updating `Filling` each scan, the condition `ReadyToMix` evaluates whether `HighLevel`, `TemperatureOK`, and `MixerReady` are all TRUE alongside the existing `Filling` state; once satisfied, `ReadyToMix` sets `RS_Mixing`, asserting `Mixing`. In that same scan, the presence of `HighLevel` (or alternately `Stop` or `Fault`) asserts the reset-dominant input of `RS_Filling`, terminating the `Filling` phase. With `Mixing` active, output `MixerRun` energizes provided `TemperatureOK` and `MixerReady` remain TRUE and `Fault` is FALSE. Activating `Stop` or `Fault` immediately resets both `RS_Filling` and `RS_Mixing` (with reset priority over set) and concurrently de-energizes both `FillValve` and `MixerRun`.

@@ -1,0 +1,25 @@
+inputVars:
+  OpenButton : BOOL
+  CloseButton : BOOL
+  Obstacle : BOOL
+  Opened : BOOL
+  Closed : BOOL
+  Stop : BOOL
+  Fault : BOOL
+  ReverseTime : TIME := T#2s
+outputVars:
+  OpenDrive : BOOL
+  CloseDrive : BOOL
+  ClosingHeld : BOOL
+  OpeningHeld : BOOL
+  Reversing : BOOL
+localVars:
+  R_Open : derived:Standard.R_TRIG
+  R_Open_Q : BOOL
+  R_Close : derived:Standard.R_TRIG
+  R_Close_Q : BOOL
+  RS_Reversing : derived:Standard.RS
+  TON_Reverse : derived:Standard.TON
+  TON_Reverse_Q : BOOL
+  RS_Opening : derived:Standard.RS
+  RS_Closing : derived:Standard.RS

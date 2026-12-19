@@ -1,0 +1,71 @@
+POU LD_MED_017
+LANGUAGE LD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  VentRequest : BOOL
+  FireAlarm : BOOL
+  SmokeDetected : BOOL
+  Temperature : DINT
+  SmokeTempThreshold : DINT
+  SmokeRouteOpenFb : BOOL
+  EmergencyPowerReady : BOOL
+  VentHealthy : BOOL
+outputVars:
+  NormalVent : BOOL
+  EmergencySmokeFan : BOOL
+  SmokeSystemFault : BOOL
+  EmergencyMode : BOOL
+
+=== Network 1: EmergencyMode ===
+NODE [2] inVariable FireAlarm
+NODE [3] inVariable SmokeDetected
+NODE [4] inVariable Temperature
+NODE [5] inVariable SmokeTempThreshold
+NODE [6] GE exec_order=0
+NODE [2147483647] OR exec_order=1
+NODE [7] OR exec_order=2
+NODE [8] coil EmergencyMode
+EDGE [4].OUT -> [6].In1
+EDGE [5].OUT -> [6].In2
+EDGE [2].OUT -> [2147483647].In1
+EDGE [3].OUT -> [2147483647].In2
+EDGE [2147483647].Out1 -> [7].In1
+EDGE [6].Out1 -> [7].In2
+EDGE [7].Out1 -> [8].IN
+
+=== Network 2: NormalVent ===
+NODE [10] contact VentRequest
+NODE [11] contact VentHealthy
+NODE [12] contact NOT EmergencyMode
+NODE [13] coil NormalVent
+EDGE [0].OUT -> [10].IN
+EDGE [10].OUT -> [11].IN
+EDGE [11].OUT -> [12].IN
+EDGE [12].OUT -> [13].IN
+
+=== Network 3: EmergencySmokeFan ===
+NODE [15] contact EmergencyMode
+NODE [16] contact SmokeRouteOpenFb
+NODE [17] contact EmergencyPowerReady
+NODE [18] coil EmergencySmokeFan
+EDGE [0].OUT -> [15].IN
+EDGE [15].OUT -> [16].IN
+EDGE [16].OUT -> [17].IN
+EDGE [17].OUT -> [18].IN
+
+=== Network 4: SmokeSystemFault ===
+NODE [20] inVariable EmergencyMode
+NODE [21] inVariable SmokeRouteOpenFb
+NODE [22] inVariable EmergencyPowerReady
+NODE [23] AND exec_order=3
+NODE [24] NOT exec_order=4
+NODE [25] AND exec_order=5
+NODE [26] coil SmokeSystemFault
+EDGE [21].OUT -> [23].In1
+EDGE [22].OUT -> [23].In2
+EDGE [23].Out1 -> [24].In1
+EDGE [20].OUT -> [25].In1
+EDGE [24].Out1 -> [25].In2
+EDGE [25].Out1 -> [26].IN
+

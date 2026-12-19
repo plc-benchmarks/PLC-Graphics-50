@@ -1,0 +1,12 @@
+inputVars:
+  RouteRequest : BOOL
+  Weight : REAL
+  CapacityA : REAL
+  CapacityB : REAL
+  ReadyA : BOOL
+  ReadyB : BOOL
+outputVars:
+  RouteA : BOOL
+  RouteB : BOOL
+  RouteRejected : BOOL
+localVars:

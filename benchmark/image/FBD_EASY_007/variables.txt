@@ -1,0 +1,12 @@
+inputVars:
+  MoveRequest : BOOL
+  ClampClosed : BOOL
+  ZoneSafe : BOOL
+  DriveReady : BOOL
+  ReleaseRequest : BOOL
+outputVars:
+  MovePermit : BOOL
+  ReleasePermit : BOOL
+  MoveRejected : BOOL
+  ReleaseRejected : BOOL
+localVars:

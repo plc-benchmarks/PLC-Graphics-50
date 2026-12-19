@@ -1,0 +1,29 @@
+inputVars:
+  StartPulse : BOOL
+  Stop : BOOL
+  MotorRunningFeedback : BOOL
+  ThermalTrip : BOOL
+  Reset : BOOL
+  StartFeedbackTime : TIME := T#2s
+outputVars:
+  MotorCommand : BOOL
+  Starting : BOOL
+  Running : BOOL
+  StartFailureAlarm : BOOL
+  FeedbackLossAlarm : BOOL
+  ThermalFault : BOOL
+  FaultLatched : BOOL
+localVars:
+  R_StartMotor : derived:Standard.R_TRIG
+  R_StartMotor_Q : BOOL
+  F_Feedback : derived:Standard.F_TRIG
+  F_Feedback_Q : BOOL
+  RS_Thermal : derived:Standard.RS
+  StartSucceeded : BOOL
+  RunningFeedbackLost : BOOL
+  RS_Starting : derived:Standard.RS
+  TON_StartFeedback : derived:Standard.TON
+  TON_StartFeedback_Q : BOOL
+  RS_StartFail : derived:Standard.RS
+  RS_Running : derived:Standard.RS
+  RS_FeedbackLoss : derived:Standard.RS

@@ -1,0 +1,11 @@
+inputVars:
+  ConveyorEnable : BOOL
+  Encoder : BOOL
+  Defect : BOOL
+  Reset : BOOL
+outputVars:
+  TrackWord : WORD
+  RejectPulse : BOOL
+localVars:
+  R_Encoder : derived:Standard.R_TRIG
+  R_Encoder_Q : BOOL

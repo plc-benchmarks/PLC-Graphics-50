@@ -1,0 +1,10 @@
+inputVars:
+  AutoMode : BOOL
+  AutoRequest : BOOL
+  ManualRequest : BOOL
+  SafetyPermit : BOOL
+  FanHealthy : BOOL
+outputVars:
+  FanRun : BOOL
+  RequestRejected : BOOL
+localVars:

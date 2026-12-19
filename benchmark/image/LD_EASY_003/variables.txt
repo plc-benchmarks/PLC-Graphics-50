@@ -1,0 +1,10 @@
+inputVars:
+  VentRequest : BOOL
+  FanHealthy : BOOL
+  OverrunTime : TIME := T#4s
+outputVars:
+  FanRun : BOOL
+  OverrunActive : BOOL
+localVars:
+  TOF_Vent : derived:Standard.TOF
+  TOF_Vent_Q : BOOL

@@ -1,0 +1,14 @@
+inputVars:
+  EntrySensor : BOOL
+  ExitSensor : BOOL
+  Reset : BOOL
+  Capacity : WORD := WORD#10
+outputVars:
+  Inventory : WORD
+  StoreFull : BOOL
+  StoreEmpty : BOOL
+  SimultaneousReject : BOOL
+localVars:
+  CTUD_Inventory : derived:Standard.CTUD
+  CTUD_Inventory_QU : BOOL
+  CTUD_Inventory_QD : BOOL

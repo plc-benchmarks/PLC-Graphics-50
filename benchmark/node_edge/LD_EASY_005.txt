@@ -1,0 +1,36 @@
+POU LD_EASY_005
+LANGUAGE LD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  ServiceButton : BOOL
+  StopService : BOOL
+  ResetRequest : BOOL
+  SafePermit : BOOL
+outputVars:
+  ServiceRequestHeld : BOOL
+  ServiceAllowed : BOOL
+localVars:
+  RS_ServiceRequest : derived:Standard.RS
+
+=== Network 1: RS instance RS_ServiceRequest ===
+NODE [2] inVariable ServiceButton
+NODE [3] inVariable StopService
+NODE [4] inVariable ResetRequest
+NODE [5] OR exec_order=0
+NODE [6] Standard.RS instance=RS_ServiceRequest exec_order=1
+NODE [7] coil ServiceRequestHeld
+EDGE [3].OUT -> [5].In1
+EDGE [4].OUT -> [5].In2
+EDGE [2].OUT -> [6].SET
+EDGE [5].Out1 -> [6].RESET1
+EDGE [6].Q1 -> [7].IN
+
+=== Network 2: ServiceAllowed ===
+NODE [9] contact ServiceRequestHeld
+NODE [10] contact SafePermit
+NODE [11] coil ServiceAllowed
+EDGE [0].OUT -> [9].IN
+EDGE [9].OUT -> [10].IN
+EDGE [10].OUT -> [11].IN
+

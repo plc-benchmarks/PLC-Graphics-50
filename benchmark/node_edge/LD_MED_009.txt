@@ -1,0 +1,83 @@
+POU LD_MED_009
+LANGUAGE LD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  CallButton : BOOL
+  AtPosition : BOOL
+  PlatformStopped : BOOL
+  DriveFault : BOOL
+  Reset : BOOL
+outputVars:
+  CallPending : BOOL
+  FaultLatched : BOOL
+  MoveDrive : BOOL
+  ArrivalPulse : BOOL
+localVars:
+  R_Call : derived:Standard.R_TRIG
+  R_Call_Q : BOOL
+  RS_Fault : derived:Standard.RS
+  ArrivedEvent : BOOL
+  RS_Call : derived:Standard.RS
+
+=== Network 1: R_TRIG instance R_Call ===
+NODE [2] inVariable CallButton
+NODE [3] Standard.R_TRIG instance=R_Call exec_order=0
+NODE [4] coil R_Call_Q
+EDGE [2].OUT -> [3].CLK
+EDGE [3].Q -> [4].IN
+
+=== Network 2: RS instance RS_Fault ===
+NODE [6] inVariable DriveFault
+NODE [7] inVariable Reset
+NODE [8] inVariable DriveFault
+NODE [9] NOT exec_order=1
+NODE [10] AND exec_order=2
+NODE [11] Standard.RS instance=RS_Fault exec_order=3
+NODE [12] coil FaultLatched
+EDGE [8].OUT -> [9].In1
+EDGE [7].OUT -> [10].In1
+EDGE [9].Out1 -> [10].In2
+EDGE [6].OUT -> [11].SET
+EDGE [10].Out1 -> [11].RESET1
+EDGE [11].Q1 -> [12].IN
+
+=== Network 3: ArrivedEvent ===
+NODE [14] contact CallPending
+NODE [15] contact AtPosition
+NODE [16] contact PlatformStopped
+NODE [17] coil ArrivedEvent
+EDGE [0].OUT -> [14].IN
+EDGE [14].OUT -> [15].IN
+EDGE [15].OUT -> [16].IN
+EDGE [16].OUT -> [17].IN
+
+=== Network 4: RS instance RS_Call ===
+NODE [19] inVariable R_Call_Q
+NODE [20] inVariable AtPosition
+NODE [21] inVariable PlatformStopped
+NODE [22] AND exec_order=4
+NODE [23] Standard.RS instance=RS_Call exec_order=5
+NODE [24] coil CallPending
+EDGE [20].OUT -> [22].In1
+EDGE [21].OUT -> [22].In2
+EDGE [19].OUT -> [23].SET
+EDGE [22].Out1 -> [23].RESET1
+EDGE [23].Q1 -> [24].IN
+
+=== Network 5: MoveDrive ===
+NODE [26] contact CallPending
+NODE [27] contact NOT AtPosition
+NODE [28] contact NOT FaultLatched
+NODE [29] coil MoveDrive
+EDGE [0].OUT -> [26].IN
+EDGE [26].OUT -> [27].IN
+EDGE [27].OUT -> [28].IN
+EDGE [28].OUT -> [29].IN
+
+=== Network 6: ArrivalPulse ===
+NODE [31] contact ArrivedEvent
+NODE [32] coil ArrivalPulse
+EDGE [0].OUT -> [31].IN
+EDGE [31].OUT -> [32].IN
+

@@ -1,0 +1,36 @@
+inputVars:
+  Start : BOOL
+  WashPermit : BOOL
+  WaterOK : BOOL
+  Reset : BOOL
+  BatchTarget : WORD := WORD#4
+  PreRinseTime : TIME := T#1s
+  MainWashTime : TIME := T#2s
+  FinalRinseTime : TIME := T#1s
+outputVars:
+  PreRinseValve : BOOL
+  MainWashValve : BOOL
+  FinalRinseValve : BOOL
+  BatchDone : BOOL
+  FaultLatched : BOOL
+  CyclePulse : BOOL
+  CompletedCycles : WORD
+  PreStage : BOOL
+  MainStage : BOOL
+  FinalStage : BOOL
+localVars:
+  R_StartWash : derived:Standard.R_TRIG
+  R_StartWash_Q : BOOL
+  RS_Fault : derived:Standard.RS
+  TON_Pre : derived:Standard.TON
+  TON_Pre_Q : BOOL
+  TON_Main : derived:Standard.TON
+  TON_Main_Q : BOOL
+  TON_Final : derived:Standard.TON
+  TON_Final_Q : BOOL
+  RS_Pre : derived:Standard.RS
+  RS_Main : derived:Standard.RS
+  RS_Final : derived:Standard.RS
+  CTU_Cycle : derived:Standard.CTU
+  CTU_Cycle_Q : BOOL
+  RS_Batch : derived:Standard.RS

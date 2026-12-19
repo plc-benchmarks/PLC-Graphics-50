@@ -1,0 +1,43 @@
+inputVars:
+  StartBatch : BOOL
+  ResetBatch : BOOL
+  PulseA : BOOL
+  PulseB : BOOL
+  RequestA : BOOL
+  RequestB : BOOL
+  ReadyA : BOOL
+  ReadyB : BOOL
+  TargetA : WORD := WORD#12
+  TargetB : WORD := WORD#12
+  TotalLimit : WORD := WORD#20
+  WindowTime : TIME := T#10s
+outputVars:
+  BatchActive : BOOL
+  BatchComplete : BOOL
+  BatchTimeout : BOOL
+  QuotaLimited : BOOL
+  AcceptA : BOOL
+  AcceptB : BOOL
+  FillEnableA : BOOL
+  FillEnableB : BOOL
+  CountA : WORD
+  CountB : WORD
+  TotalCount : WORD
+localVars:
+  R_StartBatch : derived:Standard.R_TRIG
+  R_StartBatch_Q : BOOL
+  R_PulseA : derived:Standard.R_TRIG
+  R_PulseA_Q : BOOL
+  R_PulseB : derived:Standard.R_TRIG
+  R_PulseB_Q : BOOL
+  TON_BatchWindow : derived:Standard.TON
+  WindowExpired : BOOL
+  TotalBeforePulse : WORD
+  CTU_A : derived:Standard.CTU
+  CTU_A_Q : BOOL
+  CTU_B : derived:Standard.CTU
+  CTU_B_Q : BOOL
+  RS_Complete : derived:Standard.RS
+  RS_Timeout : derived:Standard.RS
+  RS_QuotaLimited : derived:Standard.RS
+  RS_Batch : derived:Standard.RS

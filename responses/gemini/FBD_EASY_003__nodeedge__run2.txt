@@ -1,0 +1,7 @@
+Analyzing the provided Functional Block Diagram (FBD) logic. The initial hypothesis is to translate the graphical representation into equivalent Boolean expressions. The first network directly maps to `UsePrimary = PrimaryRequest AND PrimaryReady`. The second network requires further decomposition, as it involves a NOT gate and another AND gate.
+
+
+UseBackup is asserted when BackupRequest and BackupReady are true, and the primary route is not selected. NoRoute is asserted when either the primary or backup request is active, but neither route (primary or backup) is selected.
+
+
+The program evaluates primary and backup routing selections and a fault or unserviced routing condition combinationally on each scan without internal state retention or delays. The output UsePrimary is driven TRUE when both input variables PrimaryRequest and PrimaryReady are TRUE; otherwise, it remains FALSE. The output UseBackup is asserted TRUE only when BackupRequest and BackupReady are both TRUE and the freshly evaluated UsePrimary is FALSE, thereby establishing strict precedence for the primary selection over the backup path. Finally, the output NoRoute is set TRUE whenever at least one request signal—PrimaryRequest or BackupRequest—is active but neither routing output (UsePrimary nor UseBackup) has been commanded TRUE, providing an indication that a routing demand is present without an active path being selected; otherwise, NoRoute is driven FALSE.

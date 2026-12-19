@@ -1,0 +1,88 @@
+POU LD_MED_006
+LANGUAGE LD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  HeatRequest : BOOL
+  HeatingPermit : BOOL
+  Temperature : REAL
+  TemperatureMax : REAL
+  FanHealthy : BOOL
+  HeatDelay : TIME := T#3s
+  CoolingOverrun : TIME := T#5s
+outputVars:
+  HeatOn : BOOL
+  CoolingFan : BOOL
+localVars:
+  TON_Heat : derived:Standard.TON
+  TON_Heat_Q : BOOL
+  TOF_Cooling : derived:Standard.TOF
+  TOF_Cooling_Q : BOOL
+
+=== Network 1: TON instance TON_Heat ===
+NODE [2] inVariable HeatRequest
+NODE [3] inVariable HeatingPermit
+NODE [4] inVariable FanHealthy
+NODE [5] inVariable Temperature
+NODE [6] inVariable TemperatureMax
+NODE [7] LT exec_order=0
+NODE [2147483647] AND exec_order=1
+NODE [2147483648] AND exec_order=2
+NODE [8] AND exec_order=3
+NODE [9] inVariable HeatDelay
+NODE [10] Standard.TON instance=TON_Heat exec_order=4
+NODE [11] coil TON_Heat_Q
+EDGE [5].OUT -> [7].In1
+EDGE [6].OUT -> [7].In2
+EDGE [2].OUT -> [2147483647].In1
+EDGE [3].OUT -> [2147483647].In2
+EDGE [2147483647].Out1 -> [2147483648].In1
+EDGE [4].OUT -> [2147483648].In2
+EDGE [2147483648].Out1 -> [8].In1
+EDGE [7].Out1 -> [8].In2
+EDGE [8].Out1 -> [10].IN
+EDGE [9].OUT -> [10].PT
+EDGE [10].Q -> [11].IN
+
+=== Network 2: HeatOn ===
+NODE [13] inVariable TON_Heat_Q
+NODE [14] inVariable HeatRequest
+NODE [15] inVariable HeatingPermit
+NODE [16] inVariable FanHealthy
+NODE [17] inVariable Temperature
+NODE [18] inVariable TemperatureMax
+NODE [19] LT exec_order=5
+NODE [2147483649] AND exec_order=6
+NODE [2147483650] AND exec_order=7
+NODE [2147483651] AND exec_order=8
+NODE [20] AND exec_order=9
+NODE [21] coil HeatOn
+EDGE [17].OUT -> [19].In1
+EDGE [18].OUT -> [19].In2
+EDGE [13].OUT -> [2147483649].In1
+EDGE [14].OUT -> [2147483649].In2
+EDGE [2147483649].Out1 -> [2147483650].In1
+EDGE [15].OUT -> [2147483650].In2
+EDGE [2147483650].Out1 -> [2147483651].In1
+EDGE [16].OUT -> [2147483651].In2
+EDGE [2147483651].Out1 -> [20].In1
+EDGE [19].Out1 -> [20].In2
+EDGE [20].Out1 -> [21].IN
+
+=== Network 3: TOF instance TOF_Cooling ===
+NODE [23] inVariable HeatRequest
+NODE [24] inVariable CoolingOverrun
+NODE [25] Standard.TOF instance=TOF_Cooling exec_order=10
+NODE [26] coil TOF_Cooling_Q
+EDGE [23].OUT -> [25].IN
+EDGE [24].OUT -> [25].PT
+EDGE [25].Q -> [26].IN
+
+=== Network 4: CoolingFan ===
+NODE [28] contact TOF_Cooling_Q
+NODE [29] contact FanHealthy
+NODE [30] coil CoolingFan
+EDGE [0].OUT -> [28].IN
+EDGE [28].OUT -> [29].IN
+EDGE [29].OUT -> [30].IN
+

@@ -1,0 +1,42 @@
+inputVars:
+  Entry1 : BOOL
+  Entry2 : BOOL
+  Entry3 : BOOL
+  Exit1 : BOOL
+  Exit2 : BOOL
+  Exit3 : BOOL
+  DriveReady1 : BOOL
+  DriveReady2 : BOOL
+  DriveReady3 : BOOL
+  ResetFault : BOOL
+  JamTimeout : TIME := T#4s
+outputVars:
+  Occupied1 : BOOL
+  DriveCmd1 : BOOL
+  Occupied2 : BOOL
+  DriveCmd2 : BOOL
+  Occupied3 : BOOL
+  DriveCmd3 : BOOL
+  JamFault : BOOL
+  TransferAllowed : BOOL
+localVars:
+  R_Entry1 : derived:Standard.R_TRIG
+  R_Entry1_Q : BOOL
+  R_Exit1 : derived:Standard.R_TRIG
+  R_Exit1_Q : BOOL
+  RS_Occupied1 : derived:Standard.RS
+  R_Entry2 : derived:Standard.R_TRIG
+  R_Entry2_Q : BOOL
+  R_Exit2 : derived:Standard.R_TRIG
+  R_Exit2_Q : BOOL
+  RS_Occupied2 : derived:Standard.RS
+  R_Entry3 : derived:Standard.R_TRIG
+  R_Entry3_Q : BOOL
+  R_Exit3 : derived:Standard.R_TRIG
+  R_Exit3_Q : BOOL
+  RS_Occupied3 : derived:Standard.RS
+  TON_Jam2 : derived:Standard.TON
+  TON_Jam2_Q : BOOL
+  TON_Jam1 : derived:Standard.TON
+  TON_Jam1_Q : BOOL
+  RS_JamFault : derived:Standard.RS

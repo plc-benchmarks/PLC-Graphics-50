@@ -1,0 +1,13 @@
+MovePermit
+- Output: HoldPermit
+
+Network 4:
+- Inputs to OR:
+  - HoldPermit
+  - NOT(ReleasePermit)
+- Output: Clamp
+
+I'm thinking through how to approach this.
+
+
+During each execution cycle, the program combinatorially evaluates two operations—move and release—and assigns their corresponding permit and rejection status flags. The output MovePermit is set to TRUE only when MoveRequest, ClampClosed, ZoneSafe, and DriveReady are all TRUE while ReleaseRequest is FALSE; otherwise, MovePermit is set to FALSE. The output ReleasePermit is set to TRUE only when ReleaseRequest and DriveReady are both TRUE while MoveRequest is FALSE; otherwise, ReleasePermit is set to FALSE. Following the calculation of these permits within the same scan, MoveRejected is set to TRUE if MoveRequest is asserted while MovePermit is FALSE, and ReleaseRejected is set to TRUE if ReleaseRequest is asserted while ReleasePermit is FALSE. If their respective requests are FALSE or their permits are successfully granted, MoveRejected and ReleaseRejected evaluate to FALSE, with all four outputs continuously updating each scan without any latches, timers, or internal memory states.

@@ -1,0 +1,20 @@
+The program `LD_MED_016` appears to control two pumps, A and B, with associated feedback and health signals. It responds to a `RunRequest` and a `ResetFault` input. The core logic examines feedback signals, health statuses, and a timeout to determine pump command outputs and fault conditions. The program likely implements a safety interlock based on the health signals of the pumps.
+
+
+The `RS_Cycle` logic uses rising and falling edge detection of `RunRequest` to control the `CycleActive` flag, also incorporating pump health. Start timeouts (`TON_AStartup`, `TON_BStartup`) generate faults (`FaultA`, `FaultB`) if feedback is not received within the specified duration, or if health conditions are not met. The `FaultA` and `FaultB` faults can be reset with `ResetFault` when healthy and no longer running.
+
+
+`PumpACommand` is conditionally enabled. It requires an active cycle and run request, and that Pump A is healthy and not faulted. Additionally, either Pump B must not be the lead (`LeadB` is FALSE) or Pump B is unavailable. The interlock ensures `PumpBCommand` runs only if the cycle is active, the run is requested, Pump B is healthy and not faulted, and `PumpACommand` is false. This shows a mutually exclusive duty cycle. The RS block logic for `LeadB` sets `LeadB` if the run request falls and neither pump is in fault, resetting if the run request falls but `LeadB` is already true and no fault exists.
+
+
+`LeadB` toggles its boolean state with each run cycle's completion, assuming both pumps are fault-free. This is triggered by the falling edge of the `RunRequest` signal.
+
+`NoPumpAvailable` is set when a `RunRequest` is active AND either Pump A or Pump B (or both) are unhealthy or faulted.
+
+The `RS_Cycle` latch engages on the rising edge of `RunRequest`, provided at least one pump is healthy, and disengages when `RunRequest` falls. Startup timers detect missing feedback, generating fault conditions, and fault latches respond to these timer or health status.
+
+
+Pump B is considered the lead pump if, upon a falling edge of the run request and no faults, it has been previously asserted. Output states are dependent on the health and fault status of each pump.  Pump A is commanded when the cycle is active, the run request is high, Pump A is healthy and not faulted, and either Pump B is not the lead or Pump B is unavailable. The converse is true for Pump B. If the run request is active, but both pumps are unhealthy or faulted, the 'no pump available' signal is asserted. The 'LeadB' boolean is reset when a reset fault is received while healthy and not running.
+
+
+This program implements a dual-pump lead-lag control and alternation routine with startup verification and latched fault handling. An active operating cycle, indicated by CycleActive, is latched on the rising edge of RunRequest if either HealthyA or HealthyB is true, and it is cleared whenever RunRequest is false or on its falling edge. Startup failure for either unit is detected using on-delay timers (TON_AStartup and TON_BStartup) configured with StartTimeout, which accumulate time while a pump command is active without receiving its corresponding physical confirmation (FeedbackA or FeedbackB); timer completion or the loss of the respective healthy status sets a dedicated latch, FaultA or FaultB, which can only be reset by ResetFault when RunRequest is low and the respective healthy input is restored. Alternation of the lead role is tracked by the LeadB latch, which toggles state on each falling edge of RunRequest provided neither FaultA nor FaultB is active. While CycleActive and RunRequest are present, PumpACommand is energized if pump A is healthy, unfaulted, and either LeadB is false or pump B is unavailable due to an unhealthy or faulted condition; conversely, PumpBCommand is energized if pump B is healthy, unfaulted, and PumpACommand is not active, enforcing mutually exclusive operation. Additionally, NoPumpAvailable is driven true whenever RunRequest is asserted while both pumps are unavailable due to being faulted or lacking their healthy input.

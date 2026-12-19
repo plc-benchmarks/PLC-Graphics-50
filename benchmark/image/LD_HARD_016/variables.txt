@@ -1,0 +1,47 @@
+inputVars:
+  Enable : BOOL
+  Reset : BOOL
+  PulseEncoderA : BOOL
+  PulseEncoderB : BOOL
+  WindowTime : TIME := T#2s
+  MinPulses : WORD := WORD#5
+  DifferenceLimit : DINT := 2
+  ConsecutiveBadLimit : WORD := WORD#3
+outputVars:
+  WindowCountA : WORD
+  WindowCountB : WORD
+  LastWindowDelta : DINT
+  LastWindowBad : BOOL
+  ConsecutiveBadCount : WORD
+  SlipFaultLatched : BOOL
+  WindowBoundaryPulseA : BOOL
+  WindowBoundaryPulseB : BOOL
+  MonitoringActive : BOOL
+localVars:
+  CarryA : BOOL
+  CarryB : BOOL
+  WasWindowDone : BOOL
+  R_Enable : derived:Standard.R_TRIG
+  R_Enable_Q : BOOL
+  R_EncA : derived:Standard.R_TRIG
+  R_EncA_Q : BOOL
+  R_EncB : derived:Standard.R_TRIG
+  R_EncB_Q : BOOL
+  RS_Monitor : derived:Standard.RS
+  TON_Window : derived:Standard.TON
+  TON_Window_Q : BOOL
+  R_WindowDone : derived:Standard.R_TRIG
+  R_WindowDone_Q : BOOL
+  PreviousCountA : WORD
+  PreviousCountB : WORD
+  CTU_EncA : derived:Standard.CTU
+  CTU_EncA_Q : BOOL
+  CTU_EncB : derived:Standard.CTU
+  CTU_EncB_Q : BOOL
+  RS_CarryA : derived:Standard.RS
+  RS_CarryB : derived:Standard.RS
+  WindowBadSnapshot : BOOL
+  LastDeltaSnapshot : DINT
+  CTU_BadWindows : derived:Standard.CTU
+  CTU_BadWindows_Q : BOOL
+  RS_SlipFault : derived:Standard.RS

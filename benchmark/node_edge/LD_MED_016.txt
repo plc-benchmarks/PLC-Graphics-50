@@ -1,0 +1,274 @@
+POU LD_MED_016
+LANGUAGE LD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  RunRequest : BOOL
+  FeedbackA : BOOL
+  FeedbackB : BOOL
+  HealthyA : BOOL
+  HealthyB : BOOL
+  ResetFault : BOOL
+  StartTimeout : TIME := T#2s
+outputVars:
+  PumpACommand : BOOL
+  PumpBCommand : BOOL
+  FaultA : BOOL
+  FaultB : BOOL
+  LeadB : BOOL
+  CycleActive : BOOL
+  NoPumpAvailable : BOOL
+localVars:
+  R_RunRequest : derived:Standard.R_TRIG
+  R_RunRequest_Q : BOOL
+  F_RunRequest : derived:Standard.F_TRIG
+  F_RunRequest_Q : BOOL
+  RS_Cycle : derived:Standard.RS
+  TON_AStartup : derived:Standard.TON
+  TON_AStartup_Q : BOOL
+  TON_BStartup : derived:Standard.TON
+  TON_BStartup_Q : BOOL
+  RS_FaultA : derived:Standard.RS
+  RS_FaultB : derived:Standard.RS
+  RS_LeadB : derived:Standard.RS
+
+=== Network 1: R_TRIG instance R_RunRequest ===
+NODE [2] inVariable RunRequest
+NODE [3] Standard.R_TRIG instance=R_RunRequest exec_order=0
+NODE [4] coil R_RunRequest_Q
+EDGE [2].OUT -> [3].CLK
+EDGE [3].Q -> [4].IN
+
+=== Network 2: F_TRIG instance F_RunRequest ===
+NODE [6] inVariable RunRequest
+NODE [7] Standard.F_TRIG instance=F_RunRequest exec_order=1
+NODE [8] coil F_RunRequest_Q
+EDGE [6].OUT -> [7].CLK
+EDGE [7].Q -> [8].IN
+
+=== Network 3: RS instance RS_Cycle ===
+NODE [10] inVariable R_RunRequest_Q
+NODE [11] inVariable HealthyA
+NODE [12] inVariable HealthyB
+NODE [13] OR exec_order=2
+NODE [14] AND exec_order=3
+NODE [15] inVariable F_RunRequest_Q
+NODE [16] inVariable RunRequest
+NODE [17] NOT exec_order=4
+NODE [18] OR exec_order=5
+NODE [19] Standard.RS instance=RS_Cycle exec_order=6
+NODE [20] coil CycleActive
+EDGE [11].OUT -> [13].In1
+EDGE [12].OUT -> [13].In2
+EDGE [10].OUT -> [14].In1
+EDGE [13].Out1 -> [14].In2
+EDGE [16].OUT -> [17].In1
+EDGE [15].OUT -> [18].In1
+EDGE [17].Out1 -> [18].In2
+EDGE [14].Out1 -> [19].SET
+EDGE [18].Out1 -> [19].RESET1
+EDGE [19].Q1 -> [20].IN
+
+=== Network 4: TON instance TON_AStartup ===
+NODE [22] inVariable PumpACommand
+NODE [23] inVariable FeedbackA
+NODE [24] NOT exec_order=7
+NODE [25] AND exec_order=8
+NODE [26] inVariable StartTimeout
+NODE [27] Standard.TON instance=TON_AStartup exec_order=9
+NODE [28] coil TON_AStartup_Q
+EDGE [23].OUT -> [24].In1
+EDGE [22].OUT -> [25].In1
+EDGE [24].Out1 -> [25].In2
+EDGE [25].Out1 -> [27].IN
+EDGE [26].OUT -> [27].PT
+EDGE [27].Q -> [28].IN
+
+=== Network 5: TON instance TON_BStartup ===
+NODE [30] inVariable PumpBCommand
+NODE [31] inVariable FeedbackB
+NODE [32] NOT exec_order=10
+NODE [33] AND exec_order=11
+NODE [34] inVariable StartTimeout
+NODE [35] Standard.TON instance=TON_BStartup exec_order=12
+NODE [36] coil TON_BStartup_Q
+EDGE [31].OUT -> [32].In1
+EDGE [30].OUT -> [33].In1
+EDGE [32].Out1 -> [33].In2
+EDGE [33].Out1 -> [35].IN
+EDGE [34].OUT -> [35].PT
+EDGE [35].Q -> [36].IN
+
+=== Network 6: RS instance RS_FaultA ===
+NODE [38] inVariable TON_AStartup_Q
+NODE [39] inVariable HealthyA
+NODE [40] NOT exec_order=13
+NODE [41] OR exec_order=14
+NODE [42] inVariable ResetFault
+NODE [43] inVariable HealthyA
+NODE [44] inVariable RunRequest
+NODE [45] NOT exec_order=15
+NODE [2147483647] AND exec_order=16
+NODE [46] AND exec_order=17
+NODE [47] Standard.RS instance=RS_FaultA exec_order=18
+NODE [48] coil FaultA
+EDGE [39].OUT -> [40].In1
+EDGE [38].OUT -> [41].In1
+EDGE [40].Out1 -> [41].In2
+EDGE [44].OUT -> [45].In1
+EDGE [42].OUT -> [2147483647].In1
+EDGE [43].OUT -> [2147483647].In2
+EDGE [2147483647].Out1 -> [46].In1
+EDGE [45].Out1 -> [46].In2
+EDGE [41].Out1 -> [47].SET
+EDGE [46].Out1 -> [47].RESET1
+EDGE [47].Q1 -> [48].IN
+
+=== Network 7: RS instance RS_FaultB ===
+NODE [50] inVariable TON_BStartup_Q
+NODE [51] inVariable HealthyB
+NODE [52] NOT exec_order=19
+NODE [53] OR exec_order=20
+NODE [54] inVariable ResetFault
+NODE [55] inVariable HealthyB
+NODE [56] inVariable RunRequest
+NODE [57] NOT exec_order=21
+NODE [2147483648] AND exec_order=22
+NODE [58] AND exec_order=23
+NODE [59] Standard.RS instance=RS_FaultB exec_order=24
+NODE [60] coil FaultB
+EDGE [51].OUT -> [52].In1
+EDGE [50].OUT -> [53].In1
+EDGE [52].Out1 -> [53].In2
+EDGE [56].OUT -> [57].In1
+EDGE [54].OUT -> [2147483648].In1
+EDGE [55].OUT -> [2147483648].In2
+EDGE [2147483648].Out1 -> [58].In1
+EDGE [57].Out1 -> [58].In2
+EDGE [53].Out1 -> [59].SET
+EDGE [58].Out1 -> [59].RESET1
+EDGE [59].Q1 -> [60].IN
+
+=== Network 8: PumpACommand ===
+NODE [62] inVariable CycleActive
+NODE [63] inVariable RunRequest
+NODE [64] inVariable HealthyA
+NODE [65] inVariable FaultA
+NODE [66] NOT exec_order=25
+NODE [67] inVariable HealthyB
+NODE [68] inVariable FaultB
+NODE [69] NOT exec_order=26
+NODE [70] AND exec_order=27
+NODE [71] NOT exec_order=28
+NODE [72] inVariable LeadB
+NODE [73] NOT exec_order=29
+NODE [74] OR exec_order=30
+NODE [2147483649] AND exec_order=31
+NODE [2147483650] AND exec_order=32
+NODE [2147483651] AND exec_order=33
+NODE [75] AND exec_order=34
+NODE [76] coil PumpACommand
+EDGE [65].OUT -> [66].In1
+EDGE [68].OUT -> [69].In1
+EDGE [67].OUT -> [70].In1
+EDGE [69].Out1 -> [70].In2
+EDGE [70].Out1 -> [71].In1
+EDGE [72].OUT -> [73].In1
+EDGE [71].Out1 -> [74].In1
+EDGE [73].Out1 -> [74].In2
+EDGE [62].OUT -> [2147483649].In1
+EDGE [63].OUT -> [2147483649].In2
+EDGE [2147483649].Out1 -> [2147483650].In1
+EDGE [64].OUT -> [2147483650].In2
+EDGE [2147483650].Out1 -> [2147483651].In1
+EDGE [66].Out1 -> [2147483651].In2
+EDGE [2147483651].Out1 -> [75].In1
+EDGE [74].Out1 -> [75].In2
+EDGE [75].Out1 -> [76].IN
+
+=== Network 9: PumpBCommand ===
+NODE [78] contact CycleActive
+NODE [79] contact RunRequest
+NODE [80] contact HealthyB
+NODE [81] contact NOT FaultB
+NODE [82] contact NOT PumpACommand
+NODE [83] coil PumpBCommand
+EDGE [0].OUT -> [78].IN
+EDGE [78].OUT -> [79].IN
+EDGE [79].OUT -> [80].IN
+EDGE [80].OUT -> [81].IN
+EDGE [81].OUT -> [82].IN
+EDGE [82].OUT -> [83].IN
+
+=== Network 10: RS instance RS_LeadB ===
+NODE [85] inVariable F_RunRequest_Q
+NODE [86] inVariable LeadB
+NODE [87] NOT exec_order=35
+NODE [88] inVariable FaultA
+NODE [89] NOT exec_order=36
+NODE [90] inVariable FaultB
+NODE [91] NOT exec_order=37
+NODE [2147483652] AND exec_order=38
+NODE [2147483653] AND exec_order=39
+NODE [92] AND exec_order=40
+NODE [93] inVariable F_RunRequest_Q
+NODE [94] inVariable LeadB
+NODE [95] inVariable FaultA
+NODE [96] NOT exec_order=41
+NODE [97] inVariable FaultB
+NODE [98] NOT exec_order=42
+NODE [2147483654] AND exec_order=43
+NODE [2147483655] AND exec_order=44
+NODE [99] AND exec_order=45
+NODE [100] Standard.RS instance=RS_LeadB exec_order=46
+NODE [101] coil LeadB
+EDGE [86].OUT -> [87].In1
+EDGE [88].OUT -> [89].In1
+EDGE [90].OUT -> [91].In1
+EDGE [85].OUT -> [2147483652].In1
+EDGE [87].Out1 -> [2147483652].In2
+EDGE [2147483652].Out1 -> [2147483653].In1
+EDGE [89].Out1 -> [2147483653].In2
+EDGE [2147483653].Out1 -> [92].In1
+EDGE [91].Out1 -> [92].In2
+EDGE [95].OUT -> [96].In1
+EDGE [97].OUT -> [98].In1
+EDGE [93].OUT -> [2147483654].In1
+EDGE [94].OUT -> [2147483654].In2
+EDGE [2147483654].Out1 -> [2147483655].In1
+EDGE [96].Out1 -> [2147483655].In2
+EDGE [2147483655].Out1 -> [99].In1
+EDGE [98].Out1 -> [99].In2
+EDGE [92].Out1 -> [100].SET
+EDGE [99].Out1 -> [100].RESET1
+EDGE [100].Q1 -> [101].IN
+
+=== Network 11: NoPumpAvailable ===
+NODE [103] inVariable RunRequest
+NODE [104] inVariable HealthyA
+NODE [105] inVariable FaultA
+NODE [106] NOT exec_order=47
+NODE [107] AND exec_order=48
+NODE [108] NOT exec_order=49
+NODE [109] inVariable HealthyB
+NODE [110] inVariable FaultB
+NODE [111] NOT exec_order=50
+NODE [112] AND exec_order=51
+NODE [113] NOT exec_order=52
+NODE [2147483656] AND exec_order=53
+NODE [114] AND exec_order=54
+NODE [115] coil NoPumpAvailable
+EDGE [105].OUT -> [106].In1
+EDGE [104].OUT -> [107].In1
+EDGE [106].Out1 -> [107].In2
+EDGE [107].Out1 -> [108].In1
+EDGE [110].OUT -> [111].In1
+EDGE [109].OUT -> [112].In1
+EDGE [111].Out1 -> [112].In2
+EDGE [112].Out1 -> [113].In1
+EDGE [103].OUT -> [2147483656].In1
+EDGE [108].Out1 -> [2147483656].In2
+EDGE [2147483656].Out1 -> [114].In1
+EDGE [113].Out1 -> [114].In2
+EDGE [114].Out1 -> [115].IN
+

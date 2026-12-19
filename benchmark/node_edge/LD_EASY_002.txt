@@ -1,0 +1,42 @@
+POU LD_EASY_002
+LANGUAGE LD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  StartRequest : BOOL
+  SafetyPermit : BOOL
+  StartDelay : TIME := T#2s
+outputVars:
+  ConveyorRun : BOOL
+  StartQualified : BOOL
+localVars:
+  TON_Start : derived:Standard.TON
+  TON_Start_Q : BOOL
+
+=== Network 1: StartQualified ===
+NODE [2] contact StartRequest
+NODE [3] contact SafetyPermit
+NODE [4] coil StartQualified
+EDGE [0].OUT -> [2].IN
+EDGE [2].OUT -> [3].IN
+EDGE [3].OUT -> [4].IN
+
+=== Network 2: TON instance TON_Start ===
+NODE [6] inVariable StartQualified
+NODE [7] inVariable StartDelay
+NODE [8] Standard.TON instance=TON_Start exec_order=0
+NODE [9] coil TON_Start_Q
+EDGE [6].OUT -> [8].IN
+EDGE [7].OUT -> [8].PT
+EDGE [8].Q -> [9].IN
+
+=== Network 3: ConveyorRun ===
+NODE [11] contact TON_Start_Q
+NODE [12] contact SafetyPermit
+NODE [13] contact StartRequest
+NODE [14] coil ConveyorRun
+EDGE [0].OUT -> [11].IN
+EDGE [11].OUT -> [12].IN
+EDGE [12].OUT -> [13].IN
+EDGE [13].OUT -> [14].IN
+

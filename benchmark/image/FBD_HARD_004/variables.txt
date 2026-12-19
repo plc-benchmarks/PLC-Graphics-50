@@ -1,0 +1,31 @@
+inputVars:
+  StartButton : BOOL
+  VehiclePresent : BOOL
+  Reset : BOOL
+  EmergencyStop : BOOL
+  FaultInput : BOOL
+  RinseTime : TIME := T#1s
+outputVars:
+  PreSpray : BOOL
+  Brush : BOOL
+  Rinse : BOOL
+  Dry : BOOL
+  CycleDonePulse : BOOL
+  CycleActive : BOOL
+  FaultLatched : BOOL
+localVars:
+  R_Start : derived:Standard.R_TRIG
+  R_Start_Q : BOOL
+  RS_Fault : derived:Standard.RS
+  TON_PreSpray : derived:Standard.TON
+  TON_PreSpray_Q : BOOL
+  TON_Brush : derived:Standard.TON
+  TON_Brush_Q : BOOL
+  TON_Rinse : derived:Standard.TON
+  TON_Rinse_Q : BOOL
+  TON_Dry : derived:Standard.TON
+  TON_Dry_Q : BOOL
+  RS_PreSpray : derived:Standard.RS
+  RS_Brush : derived:Standard.RS
+  RS_Rinse : derived:Standard.RS
+  RS_Dry : derived:Standard.RS

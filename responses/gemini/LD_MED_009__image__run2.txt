@@ -1,0 +1,22 @@
+Network 1: `R_Call_Q` becomes true on the rising edge of `CallButton`. Network 2: `RS_Fault` is set by `DriveFault` and reset by `Reset` only when `DriveFault` is false. Need to determine how these networks relate and influence the overall POU behavior.
+
+Network 3:
+- Function block `RS_Ready` (Standard.RS).
+- SET input: `NOT DriveFault AND NOT CallButton`.
+- RESET1 input: `NOT DriveFault AND CallButton`.
+- Output: `Ready` (BOOL).
+Network 3's `Ready` signal indicates if the system is ready based on the states of `DriveFault` and `CallButton`. Network 4 looks to drive the final output.
+
+Network 4:
+- Output `ReadyAndCall` is a boolean.
+- Input: `NOT DriveFault AND Ready`.
+`ReadyAndCall` becomes TRUE when `DriveFault` is FALSE and the `Ready` signal from Network 3 is TRUE. Now, need to interpret this combined logic and the overall purpose.
+
+
+The `FaultLatched` signal is set by `DriveFault` and reset by `Reset`, with `DriveFault` as a precondition for reset. The `CallPending` signal is set by `R_Call_Q` (rising edge of `CallButton`) and reset when `AtPosition` and `PlatformStopped` are both TRUE; reset dominance is confirmed. The `MoveDrive` signal is TRUE when a call is pending, the platform is not at the target position, and there is no fault latched.
+
+
+Network analysis reveals that `ArrivalPulse` is a single-scan pulse. The `ArrivedEvent` signal, which directly feeds `ArrivalPulse`, is set TRUE only when `CallPending`, `AtPosition`, and `PlatformStopped` are TRUE, but it becomes FALSE immediately in the next scan because `CallPending` is reset. This means the pulse is generated the very scan when the platform is at the destination and stopped, after a call was placed.
+
+
+Upon each scan, the program detects a rising edge on the call button input via a rising-edge trigger to generate a one-scan pulse, which serves as the set condition for a reset-dominant bistable call latch, while a drive fault input sets a second bistable fault latch. The fault latch is cleared only when the reset input is active and the drive fault input is inactive, reflecting the latched fault status on the fault latched output. An internal arrival event condition evaluates whether the call pending state retained from the previous scan, the position feedback, and the stopped platform feedback are all simultaneously true; because the call latch is evaluated subsequently and reset whenever both the position and stopped platform feedbacks are true, this arrival event is asserted for exactly one scan upon reaching the destination, driving the arrival pulse output directly. The updated call latch output is assigned to the call pending output, and the drive move output is commanded active only when call pending is true, position feedback is false, and the fault latch is inactive, ensuring drive motion is inhibited when at position or faulted.

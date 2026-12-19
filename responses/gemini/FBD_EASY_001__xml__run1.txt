@@ -1,0 +1,7 @@
+Analyzing the program `FBD_EASY_001`. Identified inputs: `AutoMode`, `AutoRequest`, `ManualRequest`, `SafetyPermit`, and `FanHealthy`. Outputs are `FanRun` and `RequestRejected`. The first network involves Boolean logic, specifically AND, NOT, and OR operations, suggesting control flow based on multiple conditions. Focusing on tracing the network to understand how inputs affect the outputs.
+
+
+Network logic is confirmed: `FanRun` is active only when `SafetyPermit`, `FanHealthy`, and either `AutoMode` with `AutoRequest`, OR `ManualRequest` are all true. `RequestRejected` is true if either `AutoRequest` or `ManualRequest` is true, AND `FanRun` is false. These outputs precisely reflect a safety-constrained auto/manual control system.
+
+
+In each program execution cycle, the POU combinatorially computes two boolean outputs, FanRun and RequestRejected, without internal state retention or delays. The commanded output FanRun is asserted TRUE only when both SafetyPermit and FanHealthy are TRUE, alongside an active request corresponding to the current operating mode: specifically, either AutoMode is TRUE and AutoRequest is TRUE, or AutoMode is FALSE and ManualRequest is TRUE. If any of these permissive conditions or the mode-selected request are absent, FanRun resolves to FALSE. Immediately following within the same scan, the output RequestRejected evaluates to TRUE if at least one request signal—AutoRequest or ManualRequest—is TRUE while the newly resolved FanRun command is FALSE, and resolves to FALSE otherwise.

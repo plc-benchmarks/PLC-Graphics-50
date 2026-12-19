@@ -1,0 +1,13 @@
+inputVars:
+  ForwardRequest : BOOL
+  ReverseRequest : BOOL
+  Stop : BOOL
+  Overload : BOOL
+  DeadTime : TIME := T#2s
+outputVars:
+  ForwardRun : BOOL
+  ReverseRun : BOOL
+  StoppedForDeadTime : BOOL
+localVars:
+  TON_Deadtime : derived:Standard.TON
+  TON_Deadtime_Q : BOOL

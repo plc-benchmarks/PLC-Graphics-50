@@ -1,0 +1,61 @@
+POU FBD_EASY_004
+LANGUAGE FBD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  StartService : BOOL
+  ServiceAllowed : BOOL
+  StopService : BOOL
+  MaintenanceLock : BOOL
+outputVars:
+  ServiceActive : BOOL
+  ServiceValve : BOOL
+  ServiceRejected : BOOL
+localVars:
+  RS_Service : derived:Standard.RS
+
+=== Network 1: RS instance RS_Service ===
+NODE [2] inVariable StartService
+NODE [3] inVariable ServiceAllowed
+NODE [4] inVariable MaintenanceLock
+NODE [5] NOT exec_order=0
+NODE [23] AND exec_order=1
+NODE [6] AND exec_order=2
+NODE [7] inVariable StopService
+NODE [8] inVariable ServiceAllowed
+NODE [9] NOT exec_order=3
+NODE [10] inVariable MaintenanceLock
+NODE [24] OR exec_order=4
+NODE [11] OR exec_order=5
+NODE [12] Standard.RS instance=RS_Service exec_order=6
+NODE [13] outVariable ServiceActive
+EDGE [4].OUT -> [5].In1
+EDGE [2].OUT -> [23].In1
+EDGE [3].OUT -> [23].In2
+EDGE [23].Out1 -> [6].In1
+EDGE [5].Out1 -> [6].In2
+EDGE [8].OUT -> [9].In1
+EDGE [7].OUT -> [24].In1
+EDGE [9].Out1 -> [24].In2
+EDGE [24].Out1 -> [11].In1
+EDGE [10].OUT -> [11].In2
+EDGE [6].Out1 -> [12].SET
+EDGE [11].Out1 -> [12].RESET1
+EDGE [12].Q1 -> [13].IN
+
+=== Network 2: ServiceValve ===
+NODE [15] inVariable ServiceActive
+NODE [16] outVariable ServiceValve
+EDGE [15].OUT -> [16].IN
+
+=== Network 3: ServiceRejected ===
+NODE [18] inVariable StartService
+NODE [19] inVariable ServiceActive
+NODE [20] NOT exec_order=7
+NODE [21] AND exec_order=8
+NODE [22] outVariable ServiceRejected
+EDGE [19].OUT -> [20].In1
+EDGE [18].OUT -> [21].In1
+EDGE [20].Out1 -> [21].In2
+EDGE [21].Out1 -> [22].IN
+

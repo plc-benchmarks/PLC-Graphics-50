@@ -1,0 +1,92 @@
+POU LD_MED_001
+LANGUAGE LD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  AutoMode : BOOL
+  AutoDemand : BOOL
+  ManualStart : BOOL
+  Stop : BOOL
+  Overload : BOOL
+  SafetyOK : BOOL
+  ResetFault : BOOL
+outputVars:
+  FaultLatched : BOOL
+  ManualHeld : BOOL
+  MotorRun : BOOL
+localVars:
+  RS_Fault : derived:Standard.RS
+  R_Manual : derived:Standard.R_TRIG
+  R_Manual_Q : BOOL
+  RS_Manual : derived:Standard.RS
+
+=== Network 1: RS instance RS_Fault ===
+NODE [2] inVariable Overload
+NODE [3] inVariable ResetFault
+NODE [4] inVariable Overload
+NODE [5] NOT exec_order=0
+NODE [6] AND exec_order=1
+NODE [7] Standard.RS instance=RS_Fault exec_order=2
+NODE [8] coil FaultLatched
+EDGE [4].OUT -> [5].In1
+EDGE [3].OUT -> [6].In1
+EDGE [5].Out1 -> [6].In2
+EDGE [2].OUT -> [7].SET
+EDGE [6].Out1 -> [7].RESET1
+EDGE [7].Q1 -> [8].IN
+
+=== Network 2: R_TRIG instance R_Manual ===
+NODE [10] inVariable ManualStart
+NODE [11] Standard.R_TRIG instance=R_Manual exec_order=3
+NODE [12] coil R_Manual_Q
+EDGE [10].OUT -> [11].CLK
+EDGE [11].Q -> [12].IN
+
+=== Network 3: RS instance RS_Manual ===
+NODE [14] inVariable R_Manual_Q
+NODE [15] inVariable AutoMode
+NODE [16] NOT exec_order=4
+NODE [17] AND exec_order=5
+NODE [18] inVariable Stop
+NODE [19] inVariable AutoMode
+NODE [20] inVariable FaultLatched
+NODE [2147483647] OR exec_order=6
+NODE [21] OR exec_order=7
+NODE [22] Standard.RS instance=RS_Manual exec_order=8
+NODE [23] coil ManualHeld
+EDGE [15].OUT -> [16].In1
+EDGE [14].OUT -> [17].In1
+EDGE [16].Out1 -> [17].In2
+EDGE [18].OUT -> [2147483647].In1
+EDGE [19].OUT -> [2147483647].In2
+EDGE [2147483647].Out1 -> [21].In1
+EDGE [20].OUT -> [21].In2
+EDGE [17].Out1 -> [22].SET
+EDGE [21].Out1 -> [22].RESET1
+EDGE [22].Q1 -> [23].IN
+
+=== Network 4: MotorRun ===
+NODE [25] contact SafetyOK
+NODE [26] contact NOT FaultLatched
+NODE [27] contact NOT Stop
+NODE [28] contact AutoMode
+NODE [29] contact AutoDemand
+NODE [30] contact SafetyOK
+NODE [31] contact NOT FaultLatched
+NODE [32] contact NOT Stop
+NODE [33] contact NOT AutoMode
+NODE [34] contact ManualHeld
+NODE [35] coil MotorRun
+EDGE [0].OUT -> [25].IN
+EDGE [25].OUT -> [26].IN
+EDGE [26].OUT -> [27].IN
+EDGE [27].OUT -> [28].IN
+EDGE [28].OUT -> [29].IN
+EDGE [0].OUT -> [30].IN
+EDGE [30].OUT -> [31].IN
+EDGE [31].OUT -> [32].IN
+EDGE [32].OUT -> [33].IN
+EDGE [33].OUT -> [34].IN
+EDGE [29].OUT -> [35].IN
+EDGE [34].OUT -> [35].IN
+

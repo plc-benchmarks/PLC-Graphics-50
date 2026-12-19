@@ -1,0 +1,17 @@
+inputVars:
+  CallButton : BOOL
+  AtPosition : BOOL
+  PlatformStopped : BOOL
+  DriveFault : BOOL
+  Reset : BOOL
+outputVars:
+  CallPending : BOOL
+  FaultLatched : BOOL
+  MoveDrive : BOOL
+  ArrivalPulse : BOOL
+localVars:
+  R_Call : derived:Standard.R_TRIG
+  R_Call_Q : BOOL
+  RS_Fault : derived:Standard.RS
+  ArrivedEvent : BOOL
+  RS_Call : derived:Standard.RS

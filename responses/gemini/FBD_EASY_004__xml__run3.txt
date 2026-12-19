@@ -1,0 +1,9 @@
+Initial analysis focuses on the program `FBD_EASY_004`, examining its inputs, outputs, and local variables. Network 1's logic determines a condition using `MaintenanceLock` and `StartService`, `ServiceAllowed` as inputs.
+
+
+Network 1 establishes `ServiceActive` using an RS flip-flop. The `SET` condition is the logical AND of `StartService`, `ServiceAllowed`, and the inverse of `MaintenanceLock`. The `RESET1` condition, which has priority, is the logical OR of `StopService`, the inverse of `ServiceAllowed`, and `MaintenanceLock`.
+
+The RS flip-flop's behavior is confirmed. If `RESET1` is true, the output `ServiceActive` is false; otherwise, if `SET` is true, `ServiceActive` becomes true. The next step is tracing the complete `RESET1` condition.
+
+
+This program implements a latching service control using a reset-dominant bistable function block (`RS_Service`). The block's set input is energized when `StartService` and `ServiceAllowed` are both TRUE while `MaintenanceLock` is FALSE, whereas its dominant reset input is energized if `StopService` is TRUE, `ServiceAllowed` is FALSE, or `MaintenanceLock` is TRUE. Because reset takes precedence, any active reset condition forces the latch output to FALSE even if the set condition is simultaneously asserted; otherwise, once set, the output retains its TRUE state across execution cycles until reset. The resulting block output is assigned directly to `ServiceActive`, which is then copied without modification to drive `ServiceValve`. Concurrently, `ServiceRejected` is evaluated within the same scan and is set to TRUE whenever `StartService` is asserted while `ServiceActive` remains or evaluates to FALSE, and FALSE otherwise.

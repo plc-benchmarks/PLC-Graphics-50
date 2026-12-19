@@ -1,0 +1,20 @@
+Network 1 shows a rising edge detection on `ModeButton` outputting to `R_Mode_Q`. Network 2 uses an RS flip-flop `RS_FastMode`, where the set condition is dependent on the `R_Mode_Q` rising edge, but only if `FastMode` is false. The reset condition includes a `Reset` signal or a condition where both `R_Mode_Q` is true and `FastMode` is true.
+
+
+Network 3 defines a half-period of 500ms. Networks 4 and 5 use TON timers with a 1-second preset, enabled when `SystemEnable` is true and `FastMode` is false.  Networks 6 and 7 implement TON timers with a 500ms preset, active when `SystemEnable` is true and `FastMode` is true.
+
+Network 8 uses an RS flip-flop to determine the value of PhaseB. The Set input appears complex, and needs further examination.
+
+
+The `PhaseB` RS flip-flop's set condition activates when any timer completes, `PhaseB` is false, and `R_Mode_Q` is false. The reset condition involves a combination of signals, including `NOT SystemEnable`, `Reset`, and `R_Mode_Q`, as well as the conjunction of `PhaseB` and any timer completion.
+
+Revised: The `PhaseB` flip-flop SET condition depends on the timers, `NOT PhaseB`, and `NOT R_Mode_Q`. The RESET condition is triggered by either the OR of `NOT SystemEnable`, `Reset`, and `R_Mode_Q`, or the AND of `PhaseB` and timer completion. This implies a complex interplay between timer states, system enabling, the reset signal, and `R_Mode_Q`.
+
+
+The `PhaseB` flip-flop logic shows that `LampA` lights when the system is enabled AND `PhaseB` is FALSE. Conversely, `LampB` lights when the system is enabled AND `PhaseB` is TRUE. Examining the overall logic, `ModeButton` toggles `FastMode`, and `Reset` clears it. `R_Mode_Q`'s rising edge can set or reset `RS_FastMode`. `SystemEnable` is a critical enabling condition for both lamps. The timers are also critical inputs to flip flop, so must be understood.
+
+
+The timers' behavior depends on `FastMode` and `SystemEnable`, dictating the ON/OFF duration of `LampA` and `LampB`. When in normal mode, the timers are 1s, and in fast mode, the timers are 500ms. The `PhaseB` flip-flop controls the lamps. It switches between `LampA` (Phase A) and `LampB` (Phase B), each alternating based on the timer. The `ModeButton` pulse resets the phase back to Lamp A.
+
+
+This program implements a two-phase alternating flasher for two lamp outputs with selectable normal and fast flashing rates. A rising edge on the mode button input is detected to toggle the state-retained fast mode flip-flop, which is unconditionally cleared by the reset input. When the system enable input is active, the system alternates between an initial phase where the first lamp output is energized and a second phase where the second lamp output is energized; both lamp outputs remain de-energized whenever the system enable input is false. Phase switching is governed by four on-delay timers: in normal mode, separate one-second timers measure the duration of each phase, whereas in fast mode, separate 500-millisecond timers control each phase duration (alongside a constant 500-millisecond assignment to a local half-period variable). Upon completion of the active phase timer, the phase flip-flop toggles between phases, setting the second phase active upon completion of the first-phase timer and resetting it back to the first phase upon completion of the second-phase timer. The second-phase flip-flop is reset-dominant and is immediately forced to false—returning the system to the initial phase—whenever the system enable input is lost, the reset input is asserted, or a mode toggle pulse occurs, with the mode pulse simultaneously inhibiting the set condition during that scan.

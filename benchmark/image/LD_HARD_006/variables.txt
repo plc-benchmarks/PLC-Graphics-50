@@ -1,0 +1,35 @@
+inputVars:
+  RetrieveRequest : BOOL
+  SelectedSlot : DINT
+  Move5Done : BOOL
+  Move4Done : BOOL
+  LowerDone : BOOL
+  Reset : BOOL
+  EmergencyStop : BOOL
+outputVars:
+  ShiftSlot5 : BOOL
+  ShiftSlot4 : BOOL
+  LowerSlot1 : BOOL
+  LowerSlot2 : BOOL
+  LowerSlot3 : BOOL
+  Busy : BOOL
+  DonePulse : BOOL
+  InvalidRequest : BOOL
+  StageShift5 : BOOL
+  StageShift4 : BOOL
+  StageLower1 : BOOL
+  StageLower2 : BOOL
+  StageLower3 : BOOL
+  LockedSlot : DINT
+localVars:
+  R_Retrieve : derived:Standard.R_TRIG
+  R_Retrieve_Q : BOOL
+  GoShift4 : BOOL
+  GoLower2 : BOOL
+  GoLower1 : BOOL
+  RetrieveCompletedEvent : BOOL
+  RS_Shift5 : derived:Standard.RS
+  RS_Shift4 : derived:Standard.RS
+  RS_Lower3 : derived:Standard.RS
+  RS_Lower2 : derived:Standard.RS
+  RS_Lower1 : derived:Standard.RS

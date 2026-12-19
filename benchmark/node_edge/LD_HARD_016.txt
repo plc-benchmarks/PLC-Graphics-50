@@ -1,0 +1,435 @@
+POU LD_HARD_016
+LANGUAGE LD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  Enable : BOOL
+  Reset : BOOL
+  PulseEncoderA : BOOL
+  PulseEncoderB : BOOL
+  WindowTime : TIME := T#2s
+  MinPulses : WORD := WORD#5
+  DifferenceLimit : DINT := 2
+  ConsecutiveBadLimit : WORD := WORD#3
+outputVars:
+  WindowCountA : WORD
+  WindowCountB : WORD
+  LastWindowDelta : DINT
+  LastWindowBad : BOOL
+  ConsecutiveBadCount : WORD
+  SlipFaultLatched : BOOL
+  WindowBoundaryPulseA : BOOL
+  WindowBoundaryPulseB : BOOL
+  MonitoringActive : BOOL
+localVars:
+  CarryA : BOOL
+  CarryB : BOOL
+  WasWindowDone : BOOL
+  R_Enable : derived:Standard.R_TRIG
+  R_Enable_Q : BOOL
+  R_EncA : derived:Standard.R_TRIG
+  R_EncA_Q : BOOL
+  R_EncB : derived:Standard.R_TRIG
+  R_EncB_Q : BOOL
+  RS_Monitor : derived:Standard.RS
+  TON_Window : derived:Standard.TON
+  TON_Window_Q : BOOL
+  R_WindowDone : derived:Standard.R_TRIG
+  R_WindowDone_Q : BOOL
+  PreviousCountA : WORD
+  PreviousCountB : WORD
+  CTU_EncA : derived:Standard.CTU
+  CTU_EncA_Q : BOOL
+  CTU_EncB : derived:Standard.CTU
+  CTU_EncB_Q : BOOL
+  RS_CarryA : derived:Standard.RS
+  RS_CarryB : derived:Standard.RS
+  WindowBadSnapshot : BOOL
+  LastDeltaSnapshot : DINT
+  CTU_BadWindows : derived:Standard.CTU
+  CTU_BadWindows_Q : BOOL
+  RS_SlipFault : derived:Standard.RS
+
+=== Network 1: R_TRIG instance R_Enable ===
+NODE [2] inVariable Enable
+NODE [3] Standard.R_TRIG instance=R_Enable exec_order=0
+NODE [4] coil R_Enable_Q
+EDGE [2].OUT -> [3].CLK
+EDGE [3].Q -> [4].IN
+
+=== Network 2: R_TRIG instance R_EncA ===
+NODE [6] inVariable PulseEncoderA
+NODE [7] Standard.R_TRIG instance=R_EncA exec_order=1
+NODE [8] coil R_EncA_Q
+EDGE [6].OUT -> [7].CLK
+EDGE [7].Q -> [8].IN
+
+=== Network 3: R_TRIG instance R_EncB ===
+NODE [10] inVariable PulseEncoderB
+NODE [11] Standard.R_TRIG instance=R_EncB exec_order=2
+NODE [12] coil R_EncB_Q
+EDGE [10].OUT -> [11].CLK
+EDGE [11].Q -> [12].IN
+
+=== Network 4: RS instance RS_Monitor ===
+NODE [14] inVariable R_Enable_Q
+NODE [15] inVariable Reset
+NODE [16] inVariable Enable
+NODE [17] NOT exec_order=3
+NODE [18] OR exec_order=4
+NODE [19] Standard.RS instance=RS_Monitor exec_order=5
+NODE [20] coil MonitoringActive
+EDGE [16].OUT -> [17].In1
+EDGE [15].OUT -> [18].In1
+EDGE [17].Out1 -> [18].In2
+EDGE [14].OUT -> [19].SET
+EDGE [18].Out1 -> [19].RESET1
+EDGE [19].Q1 -> [20].IN
+
+=== Network 5: TON instance TON_Window ===
+NODE [22] inVariable MonitoringActive
+NODE [23] inVariable WasWindowDone
+NODE [24] NOT exec_order=6
+NODE [25] AND exec_order=7
+NODE [26] inVariable WindowTime
+NODE [27] Standard.TON instance=TON_Window exec_order=8
+NODE [28] coil TON_Window_Q
+EDGE [23].OUT -> [24].In1
+EDGE [22].OUT -> [25].In1
+EDGE [24].Out1 -> [25].In2
+EDGE [25].Out1 -> [27].IN
+EDGE [26].OUT -> [27].PT
+EDGE [27].Q -> [28].IN
+
+=== Network 6: R_TRIG instance R_WindowDone ===
+NODE [30] inVariable TON_Window_Q
+NODE [31] Standard.R_TRIG instance=R_WindowDone exec_order=9
+NODE [32] coil R_WindowDone_Q
+EDGE [30].OUT -> [31].CLK
+EDGE [31].Q -> [32].IN
+
+=== Network 7: WindowBoundaryPulseA ===
+NODE [34] contact R_EncA_Q
+NODE [35] contact R_WindowDone_Q
+NODE [36] coil WindowBoundaryPulseA
+EDGE [0].OUT -> [34].IN
+EDGE [34].OUT -> [35].IN
+EDGE [35].OUT -> [36].IN
+
+=== Network 8: WindowBoundaryPulseB ===
+NODE [38] contact R_EncB_Q
+NODE [39] contact R_WindowDone_Q
+NODE [40] coil WindowBoundaryPulseB
+EDGE [0].OUT -> [38].IN
+EDGE [38].OUT -> [39].IN
+EDGE [39].OUT -> [40].IN
+
+=== Network 9: PreviousCountA ===
+NODE [42] inVariable WindowCountA
+NODE [43] outVariable PreviousCountA
+EDGE [42].OUT -> [43].IN
+
+=== Network 10: PreviousCountB ===
+NODE [45] inVariable WindowCountB
+NODE [46] outVariable PreviousCountB
+EDGE [45].OUT -> [46].IN
+
+=== Network 11: CTU instance CTU_EncA ===
+NODE [48] inVariable MonitoringActive
+NODE [49] inVariable R_WindowDone_Q
+NODE [50] NOT exec_order=10
+NODE [51] inVariable R_EncA_Q
+NODE [52] inVariable CarryA
+NODE [53] OR exec_order=11
+NODE [2147483647] AND exec_order=12
+NODE [54] AND exec_order=13
+NODE [55] inVariable Reset
+NODE [56] inVariable Enable
+NODE [57] NOT exec_order=14
+NODE [58] inVariable R_WindowDone_Q
+NODE [2147483648] OR exec_order=15
+NODE [59] OR exec_order=16
+NODE [60] inVariable WORD#30000
+NODE [61] Standard.CTU instance=CTU_EncA exec_order=17
+NODE [2147483654] inVariable CTU_EncA.CV
+NODE [62] outVariable WindowCountA
+NODE [63] coil CTU_EncA_Q
+EDGE [49].OUT -> [50].In1
+EDGE [51].OUT -> [53].In1
+EDGE [52].OUT -> [53].In2
+EDGE [48].OUT -> [2147483647].In1
+EDGE [50].Out1 -> [2147483647].In2
+EDGE [2147483647].Out1 -> [54].In1
+EDGE [53].Out1 -> [54].In2
+EDGE [56].OUT -> [57].In1
+EDGE [55].OUT -> [2147483648].In1
+EDGE [57].Out1 -> [2147483648].In2
+EDGE [2147483648].Out1 -> [59].In1
+EDGE [58].OUT -> [59].In2
+EDGE [54].Out1 -> [61].CU
+EDGE [59].Out1 -> [61].RESET
+EDGE [60].OUT -> [61].PV
+EDGE [2147483654].OUT -> [62].IN
+EDGE [61].Q -> [63].IN
+
+=== Network 12: CTU instance CTU_EncB ===
+NODE [65] inVariable MonitoringActive
+NODE [66] inVariable R_WindowDone_Q
+NODE [67] NOT exec_order=18
+NODE [68] inVariable R_EncB_Q
+NODE [69] inVariable CarryB
+NODE [70] OR exec_order=19
+NODE [2147483649] AND exec_order=20
+NODE [71] AND exec_order=21
+NODE [72] inVariable Reset
+NODE [73] inVariable Enable
+NODE [74] NOT exec_order=22
+NODE [75] inVariable R_WindowDone_Q
+NODE [2147483650] OR exec_order=23
+NODE [76] OR exec_order=24
+NODE [77] inVariable WORD#30000
+NODE [78] Standard.CTU instance=CTU_EncB exec_order=25
+NODE [2147483655] inVariable CTU_EncB.CV
+NODE [79] outVariable WindowCountB
+NODE [80] coil CTU_EncB_Q
+EDGE [66].OUT -> [67].In1
+EDGE [68].OUT -> [70].In1
+EDGE [69].OUT -> [70].In2
+EDGE [65].OUT -> [2147483649].In1
+EDGE [67].Out1 -> [2147483649].In2
+EDGE [2147483649].Out1 -> [71].In1
+EDGE [70].Out1 -> [71].In2
+EDGE [73].OUT -> [74].In1
+EDGE [72].OUT -> [2147483650].In1
+EDGE [74].Out1 -> [2147483650].In2
+EDGE [2147483650].Out1 -> [76].In1
+EDGE [75].OUT -> [76].In2
+EDGE [71].Out1 -> [78].CU
+EDGE [76].Out1 -> [78].RESET
+EDGE [77].OUT -> [78].PV
+EDGE [2147483655].OUT -> [79].IN
+EDGE [78].Q -> [80].IN
+
+=== Network 13: RS instance RS_CarryA ===
+NODE [82] inVariable WindowBoundaryPulseA
+NODE [83] inVariable Reset
+NODE [84] inVariable CarryA
+NODE [85] inVariable R_WindowDone_Q
+NODE [86] NOT exec_order=26
+NODE [87] AND exec_order=27
+NODE [88] OR exec_order=28
+NODE [89] Standard.RS instance=RS_CarryA exec_order=29
+NODE [90] coil CarryA
+EDGE [85].OUT -> [86].In1
+EDGE [84].OUT -> [87].In1
+EDGE [86].Out1 -> [87].In2
+EDGE [83].OUT -> [88].In1
+EDGE [87].Out1 -> [88].In2
+EDGE [82].OUT -> [89].SET
+EDGE [88].Out1 -> [89].RESET1
+EDGE [89].Q1 -> [90].IN
+
+=== Network 14: RS instance RS_CarryB ===
+NODE [92] inVariable WindowBoundaryPulseB
+NODE [93] inVariable Reset
+NODE [94] inVariable CarryB
+NODE [95] inVariable R_WindowDone_Q
+NODE [96] NOT exec_order=30
+NODE [97] AND exec_order=31
+NODE [98] OR exec_order=32
+NODE [99] Standard.RS instance=RS_CarryB exec_order=33
+NODE [100] coil CarryB
+EDGE [95].OUT -> [96].In1
+EDGE [94].OUT -> [97].In1
+EDGE [96].Out1 -> [97].In2
+EDGE [93].OUT -> [98].In1
+EDGE [97].Out1 -> [98].In2
+EDGE [92].OUT -> [99].SET
+EDGE [98].Out1 -> [99].RESET1
+EDGE [99].Q1 -> [100].IN
+
+=== Network 15: WindowBadSnapshot ===
+NODE [102] inVariable R_WindowDone_Q
+NODE [103] inVariable PreviousCountA
+NODE [104] inVariable MinPulses
+NODE [105] LT exec_order=34
+NODE [106] inVariable PreviousCountB
+NODE [107] inVariable MinPulses
+NODE [108] LT exec_order=35
+NODE [109] inVariable PreviousCountA
+NODE [110] WORD_TO_DINT exec_order=36
+NODE [111] inVariable PreviousCountB
+NODE [112] WORD_TO_DINT exec_order=37
+NODE [113] SUB exec_order=38
+NODE [114] ABS exec_order=39
+NODE [115] inVariable DifferenceLimit
+NODE [116] GT exec_order=40
+NODE [2147483651] OR exec_order=41
+NODE [117] OR exec_order=42
+NODE [118] AND exec_order=43
+NODE [119] coil WindowBadSnapshot
+EDGE [103].OUT -> [105].In1
+EDGE [104].OUT -> [105].In2
+EDGE [106].OUT -> [108].In1
+EDGE [107].OUT -> [108].In2
+EDGE [109].OUT -> [110].In1
+EDGE [111].OUT -> [112].In1
+EDGE [110].Out1 -> [113].In1
+EDGE [112].Out1 -> [113].In2
+EDGE [113].Out1 -> [114].In1
+EDGE [114].Out1 -> [116].In1
+EDGE [115].OUT -> [116].In2
+EDGE [105].Out1 -> [2147483651].In1
+EDGE [108].Out1 -> [2147483651].In2
+EDGE [2147483651].Out1 -> [117].In1
+EDGE [116].Out1 -> [117].In2
+EDGE [102].OUT -> [118].In1
+EDGE [117].Out1 -> [118].In2
+EDGE [118].Out1 -> [119].IN
+
+=== Network 16: LastDeltaSnapshot ===
+NODE [121] inVariable R_WindowDone_Q
+NODE [122] inVariable LastDeltaSnapshot
+NODE [123] inVariable PreviousCountA
+NODE [124] WORD_TO_DINT exec_order=44
+NODE [125] inVariable PreviousCountB
+NODE [126] WORD_TO_DINT exec_order=45
+NODE [127] SUB exec_order=46
+NODE [128] ABS exec_order=47
+NODE [129] SEL exec_order=48
+NODE [130] outVariable LastDeltaSnapshot
+EDGE [123].OUT -> [124].In1
+EDGE [125].OUT -> [126].In1
+EDGE [124].Out1 -> [127].In1
+EDGE [126].Out1 -> [127].In2
+EDGE [127].Out1 -> [128].In1
+EDGE [121].OUT -> [129].In1
+EDGE [122].OUT -> [129].In2
+EDGE [128].Out1 -> [129].In3
+EDGE [129].Out1 -> [130].IN
+
+=== Network 17: LastWindowBad ===
+NODE [132] inVariable R_WindowDone_Q
+NODE [133] inVariable LastWindowBad
+NODE [134] inVariable WindowBadSnapshot
+NODE [135] SEL exec_order=49
+NODE [136] coil LastWindowBad
+EDGE [132].OUT -> [135].In1
+EDGE [133].OUT -> [135].In2
+EDGE [134].OUT -> [135].In3
+EDGE [135].Out1 -> [136].IN
+
+=== Network 18: LastWindowDelta ===
+NODE [138] inVariable R_WindowDone_Q
+NODE [139] inVariable LastWindowDelta
+NODE [140] inVariable LastDeltaSnapshot
+NODE [141] SEL exec_order=50
+NODE [142] outVariable LastWindowDelta
+EDGE [138].OUT -> [141].In1
+EDGE [139].OUT -> [141].In2
+EDGE [140].OUT -> [141].In3
+EDGE [141].Out1 -> [142].IN
+
+=== Network 19: WasWindowDone ===
+NODE [144] contact R_WindowDone_Q
+NODE [145] coil WasWindowDone
+EDGE [0].OUT -> [144].IN
+EDGE [144].OUT -> [145].IN
+
+=== Network 20: CTU instance CTU_BadWindows ===
+NODE [147] inVariable R_WindowDone_Q
+NODE [148] inVariable PreviousCountA
+NODE [149] inVariable MinPulses
+NODE [150] LT exec_order=51
+NODE [151] inVariable PreviousCountB
+NODE [152] inVariable MinPulses
+NODE [153] LT exec_order=52
+NODE [154] inVariable PreviousCountA
+NODE [155] WORD_TO_DINT exec_order=53
+NODE [156] inVariable PreviousCountB
+NODE [157] WORD_TO_DINT exec_order=54
+NODE [158] SUB exec_order=55
+NODE [159] ABS exec_order=56
+NODE [160] inVariable DifferenceLimit
+NODE [161] GT exec_order=57
+NODE [2147483652] OR exec_order=58
+NODE [162] OR exec_order=59
+NODE [163] AND exec_order=60
+NODE [164] inVariable Reset
+NODE [165] inVariable R_WindowDone_Q
+NODE [166] inVariable PreviousCountA
+NODE [167] inVariable MinPulses
+NODE [168] LT exec_order=61
+NODE [169] inVariable PreviousCountB
+NODE [170] inVariable MinPulses
+NODE [171] LT exec_order=62
+NODE [172] inVariable PreviousCountA
+NODE [173] WORD_TO_DINT exec_order=63
+NODE [174] inVariable PreviousCountB
+NODE [175] WORD_TO_DINT exec_order=64
+NODE [176] SUB exec_order=65
+NODE [177] ABS exec_order=66
+NODE [178] inVariable DifferenceLimit
+NODE [179] GT exec_order=67
+NODE [2147483653] OR exec_order=68
+NODE [180] OR exec_order=69
+NODE [181] NOT exec_order=70
+NODE [182] AND exec_order=71
+NODE [183] OR exec_order=72
+NODE [184] inVariable ConsecutiveBadLimit
+NODE [185] Standard.CTU instance=CTU_BadWindows exec_order=73
+NODE [2147483656] inVariable CTU_BadWindows.CV
+NODE [186] outVariable ConsecutiveBadCount
+NODE [187] coil CTU_BadWindows_Q
+EDGE [148].OUT -> [150].In1
+EDGE [149].OUT -> [150].In2
+EDGE [151].OUT -> [153].In1
+EDGE [152].OUT -> [153].In2
+EDGE [154].OUT -> [155].In1
+EDGE [156].OUT -> [157].In1
+EDGE [155].Out1 -> [158].In1
+EDGE [157].Out1 -> [158].In2
+EDGE [158].Out1 -> [159].In1
+EDGE [159].Out1 -> [161].In1
+EDGE [160].OUT -> [161].In2
+EDGE [150].Out1 -> [2147483652].In1
+EDGE [153].Out1 -> [2147483652].In2
+EDGE [2147483652].Out1 -> [162].In1
+EDGE [161].Out1 -> [162].In2
+EDGE [147].OUT -> [163].In1
+EDGE [162].Out1 -> [163].In2
+EDGE [166].OUT -> [168].In1
+EDGE [167].OUT -> [168].In2
+EDGE [169].OUT -> [171].In1
+EDGE [170].OUT -> [171].In2
+EDGE [172].OUT -> [173].In1
+EDGE [174].OUT -> [175].In1
+EDGE [173].Out1 -> [176].In1
+EDGE [175].Out1 -> [176].In2
+EDGE [176].Out1 -> [177].In1
+EDGE [177].Out1 -> [179].In1
+EDGE [178].OUT -> [179].In2
+EDGE [168].Out1 -> [2147483653].In1
+EDGE [171].Out1 -> [2147483653].In2
+EDGE [2147483653].Out1 -> [180].In1
+EDGE [179].Out1 -> [180].In2
+EDGE [180].Out1 -> [181].In1
+EDGE [165].OUT -> [182].In1
+EDGE [181].Out1 -> [182].In2
+EDGE [164].OUT -> [183].In1
+EDGE [182].Out1 -> [183].In2
+EDGE [163].Out1 -> [185].CU
+EDGE [183].Out1 -> [185].RESET
+EDGE [184].OUT -> [185].PV
+EDGE [2147483656].OUT -> [186].IN
+EDGE [185].Q -> [187].IN
+
+=== Network 21: RS instance RS_SlipFault ===
+NODE [189] inVariable CTU_BadWindows_Q
+NODE [190] inVariable Reset
+NODE [191] Standard.RS instance=RS_SlipFault exec_order=74
+NODE [192] coil SlipFaultLatched
+EDGE [189].OUT -> [191].SET
+EDGE [190].OUT -> [191].RESET1
+EDGE [191].Q1 -> [192].IN
+

@@ -1,0 +1,12 @@
+inputVars:
+  ClampRequest : BOOL
+  ReleaseRequest : BOOL
+  SafetyZoneClear : BOOL
+  PressureOK : BOOL
+  MachineStopped : BOOL
+  ClampFeedback : BOOL
+outputVars:
+  ClampValve : BOOL
+  ReleaseValve : BOOL
+  CommandConflict : BOOL
+localVars:

@@ -1,0 +1,97 @@
+POU LD_MED_015
+LANGUAGE LD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  RouteRequest : BOOL
+  Weight : REAL
+  CapacityA : REAL
+  CapacityB : REAL
+  ReadyA : BOOL
+  ReadyB : BOOL
+outputVars:
+  RouteA : BOOL
+  RouteB : BOOL
+  RouteRejected : BOOL
+
+=== Network 1: RouteA ===
+NODE [2] inVariable RouteRequest
+NODE [3] inVariable ReadyA
+NODE [4] inVariable CapacityA
+NODE [5] inVariable Weight
+NODE [6] GE exec_order=0
+NODE [7] inVariable RouteRequest
+NODE [8] inVariable ReadyB
+NODE [9] inVariable CapacityB
+NODE [10] inVariable Weight
+NODE [11] GE exec_order=1
+NODE [2147483647] AND exec_order=2
+NODE [12] AND exec_order=3
+NODE [13] NOT exec_order=4
+NODE [14] inVariable CapacityA
+NODE [15] inVariable CapacityB
+NODE [16] GE exec_order=5
+NODE [17] OR exec_order=6
+NODE [2147483648] AND exec_order=7
+NODE [2147483649] AND exec_order=8
+NODE [18] AND exec_order=9
+NODE [19] coil RouteA
+EDGE [4].OUT -> [6].In1
+EDGE [5].OUT -> [6].In2
+EDGE [9].OUT -> [11].In1
+EDGE [10].OUT -> [11].In2
+EDGE [7].OUT -> [2147483647].In1
+EDGE [8].OUT -> [2147483647].In2
+EDGE [2147483647].Out1 -> [12].In1
+EDGE [11].Out1 -> [12].In2
+EDGE [12].Out1 -> [13].In1
+EDGE [14].OUT -> [16].In1
+EDGE [15].OUT -> [16].In2
+EDGE [13].Out1 -> [17].In1
+EDGE [16].Out1 -> [17].In2
+EDGE [2].OUT -> [2147483648].In1
+EDGE [3].OUT -> [2147483648].In2
+EDGE [2147483648].Out1 -> [2147483649].In1
+EDGE [6].Out1 -> [2147483649].In2
+EDGE [2147483649].Out1 -> [18].In1
+EDGE [17].Out1 -> [18].In2
+EDGE [18].Out1 -> [19].IN
+
+=== Network 2: RouteB ===
+NODE [21] inVariable RouteRequest
+NODE [22] inVariable ReadyB
+NODE [23] inVariable CapacityB
+NODE [24] inVariable Weight
+NODE [25] GE exec_order=10
+NODE [26] inVariable RouteA
+NODE [27] NOT exec_order=11
+NODE [2147483650] AND exec_order=12
+NODE [2147483651] AND exec_order=13
+NODE [28] AND exec_order=14
+NODE [29] coil RouteB
+EDGE [23].OUT -> [25].In1
+EDGE [24].OUT -> [25].In2
+EDGE [26].OUT -> [27].In1
+EDGE [21].OUT -> [2147483650].In1
+EDGE [22].OUT -> [2147483650].In2
+EDGE [2147483650].Out1 -> [2147483651].In1
+EDGE [25].Out1 -> [2147483651].In2
+EDGE [2147483651].Out1 -> [28].In1
+EDGE [27].Out1 -> [28].In2
+EDGE [28].Out1 -> [29].IN
+
+=== Network 3: RouteRejected ===
+NODE [31] inVariable RouteRequest
+NODE [32] inVariable RouteA
+NODE [33] inVariable RouteB
+NODE [34] OR exec_order=15
+NODE [35] NOT exec_order=16
+NODE [36] AND exec_order=17
+NODE [37] coil RouteRejected
+EDGE [32].OUT -> [34].In1
+EDGE [33].OUT -> [34].In2
+EDGE [34].Out1 -> [35].In1
+EDGE [31].OUT -> [36].In1
+EDGE [35].Out1 -> [36].In2
+EDGE [36].Out1 -> [37].IN
+

@@ -1,0 +1,20 @@
+The request targets a specific control behavior (`LD_HARD_006` in LD language). The aim is to generate a concise, English description of the implemented control logic. The description needs to be based on the actual semantics of the code, distinguishing between commanded outputs and feedback mechanisms. Raw node copying or bullet points are to be avoided.
+
+
+Analyzing input and output variables including `RetrieveRequest`, `SelectedSlot`, `Busy`, and `LockedSlot`, along with internal triggers like `R_Retrieve`. The logic involves several networks that react to the `RetrieveRequest` signal, setting up conditions for slot selection and stage shifts, and detecting invalid requests. Focus is on how `SelectedSlot` influences control flow, specifically how logic uses it to determine when a movement should begin.
+
+
+Focusing on the networks, `Network 6` (`GoLower1`) reacts to `Move4Done`, `StageShift4`, and `LockedSlot`. `Network 7` (`RetrieveCompletedEvent`) activates on `LowerDone` and a specific `StageLower` condition. `Network 8` (`RS_Shift5`) sets `StageShift5` based on `R_Retrieve_Q`, slot selection, and other conditions.
+
+`Network 9` (`RS_Shift4`) sets `StageShift4` using `GoShift4`. `Network 10` (`RS_Lower3`) sets `StageLower3` based on a rising edge and slot selection. `Network 11` (`RS_Lower2`) sets `StageLower2` via `GoLower2`. Finally, `Network 12` sets `StageLower1`.
+
+
+The output commands, `ShiftSlot` and `LowerSlot`, are controlled by stage shift or stage lower signals, respectively, along with safety overrides (`EmergencyStop`, `Reset`). The `Busy` signal is active when any shift or lower stage is active. `DonePulse` triggers directly after `RetrieveCompletedEvent`, the completion event.
+
+A `RetrieveRequest` triggers an evaluation of its validity. If the `SelectedSlot` value is within the acceptable range and no stage is active, `LockedSlot` latches the selected value. The initial stage activates according to the `SelectedSlot` value using reset-dominant RS bistables. Motion completion feedbacks transition the sequence forward.
+
+
+`Move5Done` completion in `StageShift5` activates `StageShift4` or `StageLower2`, or starts `StageLower3` directly based on `SelectedSlot`, initiating a sequence of stage transitions. Lowering stages are reset by `LowerDone`, `Reset`, or `EmergencyStop`, while `RetrieveCompletedEvent` triggers `DonePulse` during an active lowering stage. `Busy` indicates active shift or lower stages, and `EmergencyStop` or `Reset` take priority to reset all active stages.
+
+
+This program implements a sequenced multi-stage retrieval routine across three selectable slot targets (1, 2, or 3) using rising-edge detection and reset-dominant RS bistable stages. Upon a rising edge of RetrieveRequest, the logic checks if SelectedSlot is outside the valid range of 1 to 3; if so, InvalidRequest is pulsed for that scan. When a valid request occurs while no stage is currently active and neither Reset nor EmergencyStop is asserted, SelectedSlot is captured into LockedSlot, and an initial stage is engaged: selecting slot 3 directly sets StageLower3, while selecting slot 1 or 2 sets StageShift5. The sequence progresses based on completion feedback signals: if LockedSlot is 1, Move5Done while in StageShift5 triggers StageShift4 (clearing StageShift5), and subsequent assertion of Move4Done triggers StageLower1 (clearing StageShift4); if LockedSlot is 2, Move5Done triggers StageLower2 directly. Any active lowering stage (StageLower1, StageLower2, or StageLower3) is cleared when LowerDone occurs, simultaneously driving RetrieveCompletedEvent and energizing the DonePulse output for the duration LowerDone and the lowering stage coincide. Motion command outputs ShiftSlot5, ShiftSlot4, LowerSlot1, LowerSlot2, and LowerSlot3 mirror their corresponding stage states but are strictly interlocked to remain FALSE whenever Reset or EmergencyStop is active. The Busy output indicates that any of the five sequence stages is active, and asserting either EmergencyStop or Reset resets all stage bistables with dominant override, halting sequencing and de-energizing all commanded motion outputs.

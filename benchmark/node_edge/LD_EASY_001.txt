@@ -1,0 +1,51 @@
+POU LD_EASY_001
+LANGUAGE LD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  SensorA : BOOL
+  SensorB : BOOL
+  SensorC : BOOL
+  RunDemand : BOOL
+  InstrumentOK : BOOL
+outputVars:
+  Vote2of3 : BOOL
+  MachinePermit : BOOL
+  VoteRejected : BOOL
+
+=== Network 1: Vote2of3 ===
+NODE [2] contact SensorA
+NODE [3] contact SensorB
+NODE [4] contact SensorA
+NODE [5] contact SensorC
+NODE [6] contact SensorB
+NODE [7] contact SensorC
+NODE [8] coil Vote2of3
+EDGE [0].OUT -> [2].IN
+EDGE [2].OUT -> [3].IN
+EDGE [0].OUT -> [4].IN
+EDGE [4].OUT -> [5].IN
+EDGE [0].OUT -> [6].IN
+EDGE [6].OUT -> [7].IN
+EDGE [3].OUT -> [8].IN
+EDGE [5].OUT -> [8].IN
+EDGE [7].OUT -> [8].IN
+
+=== Network 2: MachinePermit ===
+NODE [10] contact Vote2of3
+NODE [11] contact RunDemand
+NODE [12] contact InstrumentOK
+NODE [13] coil MachinePermit
+EDGE [0].OUT -> [10].IN
+EDGE [10].OUT -> [11].IN
+EDGE [11].OUT -> [12].IN
+EDGE [12].OUT -> [13].IN
+
+=== Network 3: VoteRejected ===
+NODE [15] contact RunDemand
+NODE [16] contact NOT Vote2of3
+NODE [17] coil VoteRejected
+EDGE [0].OUT -> [15].IN
+EDGE [15].OUT -> [16].IN
+EDGE [16].OUT -> [17].IN
+

@@ -1,0 +1,21 @@
+Network 1:
+- Branch 1: SensorA AND SensorB
+- Branch 2: SensorA AND SensorC
+- Branch 3: SensorB AND SensorC
+All in parallel leading to coil `Vote2of3`.
+So `Vote2of3` is TRUE if at least two of the input sensors are TRUE.
+
+Network 2:
+- Branch 1: `Vote2of3` AND `InstrumentOK`
+- Branch 2: `RunDemand`
+- All in parallel leading to coil `MachinePermit`.
+`MachinePermit` becomes TRUE if `RunDemand` is TRUE OR both `Vote2of3` and `InstrumentOK` are TRUE.
+
+Network 3:
+- Branch 1: NOT `Vote2of3`
+- Branch 2: `RunDemand`
+All in series to coil `VoteRejected`.
+`VoteRejected` becomes TRUE if `RunDemand` is TRUE AND `Vote2of3` is FALSE.
+
+
+This program evaluates a two-out-of-three voting arrangement across three digital inputs and drives machine permission and rejection status outputs based on the voting result and system conditions. In the first rung, the output Vote2of3 is energized if at least two of the three inputs—SensorA, SensorB, and SensorC—are simultaneously TRUE, and is de-energized otherwise. In the second rung, the output MachinePermit is driven TRUE only when Vote2of3, RunDemand, and InstrumentOK are all simultaneously TRUE, setting MachinePermit to FALSE if any of these conditions are not satisfied. In the final rung, the output VoteRejected evaluates the same scan's Vote2of3 value, driving VoteRejected TRUE whenever RunDemand is TRUE while Vote2of3 is FALSE, and clearing VoteRejected to FALSE under all other conditions.

@@ -1,0 +1,31 @@
+inputVars:
+  ItemPresent : BOOL
+  Weight : DINT
+  Size : DINT
+  DefectClass : DINT
+  NormalWeightMin : DINT
+  NormalSizeMin : DINT
+  RejectWeightMax : DINT
+  RejectSizeMax : DINT
+  AWeightMin : DINT
+  AWeightMax : DINT
+  BWeightMin : DINT
+  BWeightMax : DINT
+  ASizeMax : DINT
+  BSizeMax : DINT
+  AReady : BOOL
+  BReady : BOOL
+  ReworkReady : BOOL
+  ScrapReady : BOOL
+  QueueA : DINT
+  QueueB : DINT
+  CapacityA : DINT
+  CapacityB : DINT
+outputVars:
+  RouteA : BOOL
+  RouteB : BOOL
+  RouteRework : BOOL
+  RouteScrap : BOOL
+  Hold : BOOL
+  ClassificationInvalid : BOOL
+localVars:

@@ -1,0 +1,163 @@
+POU FBD_MED_012
+LANGUAGE FBD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  ButtonLeft : BOOL
+  ButtonRight : BOOL
+  SafetyOK : BOOL
+  EmergencyStop : BOOL
+  SyncWindow : TIME := T#500ms
+outputVars:
+  PressStartPulse : BOOL
+  Armed : BOOL
+  LeftSeen : BOOL
+  RightSeen : BOOL
+localVars:
+  R_Left : derived:Standard.R_TRIG
+  R_Left_Q : BOOL
+  R_Right : derived:Standard.R_TRIG
+  R_Right_Q : BOOL
+  TON_Sync : derived:Standard.TON
+  TON_Sync_Q : BOOL
+  RS_Armed : derived:Standard.RS
+  RS_LeftSeen : derived:Standard.RS
+  RS_RightSeen : derived:Standard.RS
+
+=== Network 1: R_TRIG instance R_Left ===
+NODE [2] inVariable ButtonLeft
+NODE [3] Standard.R_TRIG instance=R_Left exec_order=0
+NODE [4] outVariable R_Left_Q
+EDGE [2].OUT -> [3].CLK
+EDGE [3].Q -> [4].IN
+
+=== Network 2: R_TRIG instance R_Right ===
+NODE [6] inVariable ButtonRight
+NODE [7] Standard.R_TRIG instance=R_Right exec_order=1
+NODE [8] outVariable R_Right_Q
+EDGE [6].OUT -> [7].CLK
+EDGE [7].Q -> [8].IN
+
+=== Network 3: TON instance TON_Sync ===
+NODE [10] inVariable LeftSeen
+NODE [11] inVariable RightSeen
+NODE [12] OR exec_order=2
+NODE [13] inVariable SyncWindow
+NODE [14] Standard.TON instance=TON_Sync exec_order=3
+NODE [15] outVariable TON_Sync_Q
+EDGE [10].OUT -> [12].In1
+EDGE [11].OUT -> [12].In2
+EDGE [12].Out1 -> [14].IN
+EDGE [13].OUT -> [14].PT
+EDGE [14].Q -> [15].IN
+
+=== Network 4: RS instance RS_Armed ===
+NODE [17] inVariable ButtonLeft
+NODE [18] NOT exec_order=4
+NODE [19] inVariable ButtonRight
+NODE [20] NOT exec_order=5
+NODE [21] inVariable SafetyOK
+NODE [63] AND exec_order=6
+NODE [22] AND exec_order=7
+NODE [23] inVariable EmergencyStop
+NODE [24] inVariable SafetyOK
+NODE [25] NOT exec_order=8
+NODE [26] inVariable PressStartPulse
+NODE [64] OR exec_order=9
+NODE [27] OR exec_order=10
+NODE [28] Standard.RS instance=RS_Armed exec_order=11
+NODE [29] outVariable Armed
+EDGE [17].OUT -> [18].In1
+EDGE [19].OUT -> [20].In1
+EDGE [18].Out1 -> [63].In1
+EDGE [20].Out1 -> [63].In2
+EDGE [63].Out1 -> [22].In1
+EDGE [21].OUT -> [22].In2
+EDGE [24].OUT -> [25].In1
+EDGE [23].OUT -> [64].In1
+EDGE [25].Out1 -> [64].In2
+EDGE [64].Out1 -> [27].In1
+EDGE [26].OUT -> [27].In2
+EDGE [22].Out1 -> [28].SET
+EDGE [27].Out1 -> [28].RESET1
+EDGE [28].Q1 -> [29].IN
+
+=== Network 5: RS instance RS_LeftSeen ===
+NODE [31] inVariable R_Left_Q
+NODE [32] inVariable Armed
+NODE [33] AND exec_order=12
+NODE [34] inVariable TON_Sync_Q
+NODE [35] inVariable EmergencyStop
+NODE [36] inVariable PressStartPulse
+NODE [65] OR exec_order=13
+NODE [37] OR exec_order=14
+NODE [38] Standard.RS instance=RS_LeftSeen exec_order=15
+NODE [39] outVariable LeftSeen
+EDGE [31].OUT -> [33].In1
+EDGE [32].OUT -> [33].In2
+EDGE [34].OUT -> [65].In1
+EDGE [35].OUT -> [65].In2
+EDGE [65].Out1 -> [37].In1
+EDGE [36].OUT -> [37].In2
+EDGE [33].Out1 -> [38].SET
+EDGE [37].Out1 -> [38].RESET1
+EDGE [38].Q1 -> [39].IN
+
+=== Network 6: RS instance RS_RightSeen ===
+NODE [41] inVariable R_Right_Q
+NODE [42] inVariable Armed
+NODE [43] AND exec_order=16
+NODE [44] inVariable TON_Sync_Q
+NODE [45] inVariable EmergencyStop
+NODE [46] inVariable PressStartPulse
+NODE [66] OR exec_order=17
+NODE [47] OR exec_order=18
+NODE [48] Standard.RS instance=RS_RightSeen exec_order=19
+NODE [49] outVariable RightSeen
+EDGE [41].OUT -> [43].In1
+EDGE [42].OUT -> [43].In2
+EDGE [44].OUT -> [66].In1
+EDGE [45].OUT -> [66].In2
+EDGE [66].Out1 -> [47].In1
+EDGE [46].OUT -> [47].In2
+EDGE [43].Out1 -> [48].SET
+EDGE [47].Out1 -> [48].RESET1
+EDGE [48].Q1 -> [49].IN
+
+=== Network 7: PressStartPulse ===
+NODE [51] inVariable Armed
+NODE [52] inVariable LeftSeen
+NODE [53] inVariable RightSeen
+NODE [54] inVariable ButtonLeft
+NODE [55] inVariable ButtonRight
+NODE [56] inVariable TON_Sync_Q
+NODE [57] NOT exec_order=20
+NODE [58] inVariable SafetyOK
+NODE [59] inVariable EmergencyStop
+NODE [60] NOT exec_order=21
+NODE [67] AND exec_order=22
+NODE [68] AND exec_order=23
+NODE [69] AND exec_order=24
+NODE [70] AND exec_order=25
+NODE [71] AND exec_order=26
+NODE [72] AND exec_order=27
+NODE [61] AND exec_order=28
+NODE [62] outVariable PressStartPulse
+EDGE [56].OUT -> [57].In1
+EDGE [59].OUT -> [60].In1
+EDGE [51].OUT -> [67].In1
+EDGE [52].OUT -> [67].In2
+EDGE [67].Out1 -> [68].In1
+EDGE [53].OUT -> [68].In2
+EDGE [68].Out1 -> [69].In1
+EDGE [54].OUT -> [69].In2
+EDGE [69].Out1 -> [70].In1
+EDGE [55].OUT -> [70].In2
+EDGE [70].Out1 -> [71].In1
+EDGE [57].Out1 -> [71].In2
+EDGE [71].Out1 -> [72].In1
+EDGE [58].OUT -> [72].In2
+EDGE [72].Out1 -> [61].In1
+EDGE [60].Out1 -> [61].In2
+EDGE [61].Out1 -> [62].IN
+

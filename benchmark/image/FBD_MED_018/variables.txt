@@ -1,0 +1,27 @@
+inputVars:
+  HeatDemand : BOOL
+  AirPermit : BOOL
+  FanRunning : BOOL
+  FlameDetected : BOOL
+  ResetFault : BOOL
+  PurgeTime : TIME := T#3s
+  IgnitionWindow : TIME := T#2s
+outputVars:
+  PurgeFan : BOOL
+  Ignition : BOOL
+  FuelValve : BOOL
+  Running : BOOL
+  FaultLatched : BOOL
+  PurgeStage : BOOL
+  IgniteStage : BOOL
+localVars:
+  IgnitionExpired : BOOL
+  F_Flame : derived:Standard.F_TRIG
+  F_Flame_Q : BOOL
+  RS_Fault : derived:Standard.RS
+  RS_Purge : derived:Standard.RS
+  TON_Purge : derived:Standard.TON
+  TON_Purge_Q : BOOL
+  RS_Ignite : derived:Standard.RS
+  TON_Ignition : derived:Standard.TON
+  RS_Running : derived:Standard.RS

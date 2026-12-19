@@ -1,0 +1,9 @@
+inputVars:
+  Healthy : BOOL
+  Acknowledge : BOOL
+outputVars:
+  FaultLatched : BOOL
+  FaultEvent : BOOL
+localVars:
+  F_Health : derived:Standard.F_TRIG
+  RS_Fault : derived:Standard.RS

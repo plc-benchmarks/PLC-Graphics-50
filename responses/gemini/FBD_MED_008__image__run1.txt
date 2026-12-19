@@ -1,0 +1,15 @@
+Network 1 shows a rising edge trigger detecting the `Start` signal to set `R_Start_Q`. Network 2's logic chain evaluates multiple conditions (`HighLevel`, `Filling`, `TemperatureOK`, `MixerReady`) to determine `ReadyToMix`.
+
+
+Network 2 calculates `ReadyToMix` based on four conditions. Network 3 uses a reset-dominant RS flip-flop to control `Filling` status; its set input depends on `R_Start_Q`, while the reset input depends on `Stop`, `Fault`, or `HighLevel`.
+
+Network 4 manages the `Mixing` status via another reset-dominant RS flip-flop, set by `ReadyToMix` and reset by `Stop` or `Fault`. Network 5 controls `FillValve` based on `Filling`, `HighLevel`, and `Fault`. Finally, Network 6 controls `MixerRun` depending on `Mixing`, `TemperatureOK`, `MixerReady`, and `Fault`.
+
+
+`Mixing` was active. The transition from filling to mixing relies on `HighLevel` triggering a reset of `Filling` while simultaneously enabling `ReadyToMix`, which then sets `Mixing`. `FillValve` turns off due to `HighLevel`, and `MixerRun` activates due to `Mixing` becoming TRUE. The initial `R_Start_Q` rising edge will only set `Filling` to TRUE if neither `Filling` nor `Mixing` is currently active.
+
+
+The system uses two reset-dominant bistables to control the filling and mixing phases. The filling phase can only begin on the rising edge of a start signal if neither filling nor mixing is currently active; this phase is reset by stop, fault, or high-level conditions. The fill valve activates directly based on the filling state, provided that high-level and fault conditions are FALSE.
+
+
+The program executes a two-phase sequence governing filling and mixing commands using edge detection, combinational gating, and two reset-dominant bistable function blocks. A rising edge detected on the Start input sets the filling bistable, provided that neither the filling state nor the mixing state is already active. This filling bistable is reset with priority whenever Stop, Fault, or HighLevel is TRUE, and the commanded FillValve output is driven TRUE exclusively when the filling state is active and neither HighLevel nor Fault is asserted. A ready-to-mix condition is evaluated by the logical conjunction of HighLevel, the current filling state, TemperatureOK, and MixerReady; when satisfied, it asserts the set input of the mixing bistable, which is reset with priority by either Stop or Fault. The commanded MixerRun output is energized only when the mixing state is active, TemperatureOK and MixerReady are TRUE, and Fault is FALSE. Consequently, an active Fault input resets both bistables and de-energizes both commanded outputs, while asserting HighLevel resets the filling bistable, disables the fill valve command, and enables the transition into the mixing state.

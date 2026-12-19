@@ -1,0 +1,55 @@
+POU FBD_EASY_002
+LANGUAGE FBD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  LevelHigh : BOOL
+  SensorValid : BOOL
+  AutoMode : BOOL
+  ConfirmTime : TIME := T#2s
+outputVars:
+  HighLevelAlarm : BOOL
+  AlarmQualified : BOOL
+  AlarmMasked : BOOL
+localVars:
+  TON_HighLevel : derived:Standard.TON
+  TON_HighLevel_Q : BOOL
+
+=== Network 1: TON instance TON_HighLevel ===
+NODE [2] inVariable LevelHigh
+NODE [3] inVariable SensorValid
+NODE [4] AND exec_order=0
+NODE [5] inVariable ConfirmTime
+NODE [6] Standard.TON instance=TON_HighLevel exec_order=1
+NODE [7] outVariable TON_HighLevel_Q
+EDGE [2].OUT -> [4].In1
+EDGE [3].OUT -> [4].In2
+EDGE [4].Out1 -> [6].IN
+EDGE [5].OUT -> [6].PT
+EDGE [6].Q -> [7].IN
+
+=== Network 2: AlarmQualified ===
+NODE [9] inVariable TON_HighLevel_Q
+NODE [10] outVariable AlarmQualified
+EDGE [9].OUT -> [10].IN
+
+=== Network 3: HighLevelAlarm ===
+NODE [12] inVariable TON_HighLevel_Q
+NODE [13] inVariable AutoMode
+NODE [14] AND exec_order=2
+NODE [15] outVariable HighLevelAlarm
+EDGE [12].OUT -> [14].In1
+EDGE [13].OUT -> [14].In2
+EDGE [14].Out1 -> [15].IN
+
+=== Network 4: AlarmMasked ===
+NODE [17] inVariable TON_HighLevel_Q
+NODE [18] inVariable AutoMode
+NODE [19] NOT exec_order=3
+NODE [20] AND exec_order=4
+NODE [21] outVariable AlarmMasked
+EDGE [18].OUT -> [19].In1
+EDGE [17].OUT -> [20].In1
+EDGE [19].Out1 -> [20].In2
+EDGE [20].Out1 -> [21].IN
+

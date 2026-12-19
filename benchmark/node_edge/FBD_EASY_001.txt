@@ -1,0 +1,56 @@
+POU FBD_EASY_001
+LANGUAGE FBD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  AutoMode : BOOL
+  AutoRequest : BOOL
+  ManualRequest : BOOL
+  SafetyPermit : BOOL
+  FanHealthy : BOOL
+outputVars:
+  FanRun : BOOL
+  RequestRejected : BOOL
+
+=== Network 1: FanRun ===
+NODE [2] inVariable SafetyPermit
+NODE [3] inVariable FanHealthy
+NODE [4] inVariable AutoMode
+NODE [5] inVariable AutoRequest
+NODE [6] AND exec_order=0
+NODE [7] inVariable AutoMode
+NODE [8] NOT exec_order=1
+NODE [9] inVariable ManualRequest
+NODE [10] AND exec_order=2
+NODE [11] OR exec_order=3
+NODE [12] AND exec_order=4
+NODE [13] AND exec_order=5
+NODE [14] outVariable FanRun
+EDGE [4].OUT -> [6].In1
+EDGE [5].OUT -> [6].In2
+EDGE [7].OUT -> [8].In1
+EDGE [8].Out1 -> [10].In1
+EDGE [9].OUT -> [10].In2
+EDGE [6].Out1 -> [11].In1
+EDGE [10].Out1 -> [11].In2
+EDGE [2].OUT -> [12].In1
+EDGE [3].OUT -> [12].In2
+EDGE [12].Out1 -> [13].In1
+EDGE [11].Out1 -> [13].In2
+EDGE [13].Out1 -> [14].IN
+
+=== Network 2: RequestRejected ===
+NODE [16] inVariable AutoRequest
+NODE [17] inVariable ManualRequest
+NODE [18] OR exec_order=6
+NODE [19] inVariable FanRun
+NODE [20] NOT exec_order=7
+NODE [21] AND exec_order=8
+NODE [22] outVariable RequestRejected
+EDGE [16].OUT -> [18].In1
+EDGE [17].OUT -> [18].In2
+EDGE [19].OUT -> [20].In1
+EDGE [18].Out1 -> [21].In1
+EDGE [20].Out1 -> [21].In2
+EDGE [21].Out1 -> [22].IN
+

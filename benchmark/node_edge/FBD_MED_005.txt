@@ -1,0 +1,74 @@
+POU FBD_MED_005
+LANGUAGE FBD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  ItemSensor : BOOL
+  ItemValid : BOOL
+  DischargeComplete : BOOL
+  Reset : BOOL
+  TargetCount : WORD := WORD#12
+outputVars:
+  BatchComplete : BOOL
+  DischargePermit : BOOL
+  Count : WORD
+  CountPulse : BOOL
+localVars:
+  R_Item : derived:Standard.R_TRIG
+  CTU_Batch : derived:Standard.CTU
+  CTU_Batch_Q : BOOL
+  RS_BatchComplete : derived:Standard.RS
+
+=== Network 1: R_TRIG instance R_Item ===
+NODE [2] inVariable ItemSensor
+NODE [3] inVariable ItemValid
+NODE [4] AND exec_order=0
+NODE [5] Standard.R_TRIG instance=R_Item exec_order=1
+NODE [6] outVariable CountPulse
+EDGE [2].OUT -> [4].In1
+EDGE [3].OUT -> [4].In2
+EDGE [4].Out1 -> [5].CLK
+EDGE [5].Q -> [6].IN
+
+=== Network 2: CTU instance CTU_Batch ===
+NODE [8] inVariable CountPulse
+NODE [9] inVariable BatchComplete
+NODE [10] NOT exec_order=2
+NODE [11] AND exec_order=3
+NODE [12] inVariable Reset
+NODE [13] inVariable DischargeComplete
+NODE [14] OR exec_order=4
+NODE [15] inVariable TargetCount
+NODE [16] Standard.CTU instance=CTU_Batch exec_order=5
+NODE [29] inVariable CTU_Batch.CV
+NODE [17] outVariable Count
+NODE [18] outVariable CTU_Batch_Q
+EDGE [9].OUT -> [10].In1
+EDGE [8].OUT -> [11].In1
+EDGE [10].Out1 -> [11].In2
+EDGE [12].OUT -> [14].In1
+EDGE [13].OUT -> [14].In2
+EDGE [11].Out1 -> [16].CU
+EDGE [14].Out1 -> [16].RESET
+EDGE [15].OUT -> [16].PV
+EDGE [29].OUT -> [17].IN
+EDGE [16].Q -> [18].IN
+
+=== Network 3: RS instance RS_BatchComplete ===
+NODE [20] inVariable CTU_Batch_Q
+NODE [21] inVariable Reset
+NODE [22] inVariable DischargeComplete
+NODE [23] OR exec_order=6
+NODE [24] Standard.RS instance=RS_BatchComplete exec_order=7
+NODE [25] outVariable BatchComplete
+EDGE [21].OUT -> [23].In1
+EDGE [22].OUT -> [23].In2
+EDGE [20].OUT -> [24].SET
+EDGE [23].Out1 -> [24].RESET1
+EDGE [24].Q1 -> [25].IN
+
+=== Network 4: DischargePermit ===
+NODE [27] inVariable BatchComplete
+NODE [28] outVariable DischargePermit
+EDGE [27].OUT -> [28].IN
+

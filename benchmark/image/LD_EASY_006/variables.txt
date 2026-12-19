@@ -1,0 +1,13 @@
+inputVars:
+  OpenRequest : BOOL
+  CloseRequest : BOOL
+  AreaSafe : BOOL
+  DriveReady : BOOL
+  OpenedLimit : BOOL
+  ClosedLimit : BOOL
+  MotionSafe : BOOL
+outputVars:
+  OpenValve : BOOL
+  CloseValve : BOOL
+  Conflict : BOOL
+localVars:

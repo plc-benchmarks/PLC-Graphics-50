@@ -1,0 +1,11 @@
+inputVars:
+  StartService : BOOL
+  ServiceAllowed : BOOL
+  StopService : BOOL
+  MaintenanceLock : BOOL
+outputVars:
+  ServiceActive : BOOL
+  ServiceValve : BOOL
+  ServiceRejected : BOOL
+localVars:
+  RS_Service : derived:Standard.RS

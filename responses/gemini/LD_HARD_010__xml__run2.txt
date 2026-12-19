@@ -1,0 +1,26 @@
+Analyzing the program logic of `LD_HARD_010`. Initial focus is on the input variables: `ValueA`, `ValueB`, `ValueC` (DINT), `ValidA`, `ValidB`, `ValidC` (BOOL), `Tolerance` (DINT), and `DegradeAuthorization` (BOOL). The relationships between these inputs and the subsequent processing steps will be key to understanding the POU's function. The program's behavior will depend heavily on the validity of these initial values and the applied tolerance.
+
+
+The program logic reveals three comparison checks (`PairAB`, `PairAC`, `PairBC`) based on input validity and tolerance. These checks feed into an ambiguity check (`AmbiguousPairPattern`) and a permit calculation (`NormalPermit`) that considers a `RunRequest` and `CommonPermit` flag, alongside the pair comparisons. The conditions for `NormalPermit` are directly related to the `RunRequest` and `CommonPermit` being true, with at least one valid pair match also required.
+
+
+`SelectionCode`'s initial stages appear redundant, as S01, S02, and S03 all perform the same pairwise comparison logic: verifying that a given pair's deviation is the smallest.  The subsequent stages introduce conditional logic, utilizing the previous stage's result to evaluate the pair comparisons. The analysis will continue to understand how these intermediary results combine to determine the final selection code.
+
+
+The logic of the subsequent stages involves detailed selection based on pairwise comparison results. Stage S04's output is the inverse of a specific comparison, linked to earlier comparison outputs. Stage S05's logic, considering `RunRequest`, `CommonPermit`, and `DegradeAuthorization`, along with single valid inputs, implies a degraded permit condition. Stage S08 utilizes the intermediate outputs, including the inverse of previous comparison results, to determine the final selection code using conditional selection logic.
+
+
+S08 determines a code based on which pair comparison is chosen (2 for AC, 3 for BC, or 0). Stages S09 and S10 mirror S05, implying degraded permit conditions with a single valid input.  S11 combines several conditions with a SEL chain to determine a final code, considering degraded inputs and pair validity. The final `SelectionCode` determination uses the output from S11, along with a `NormalPermit` or degraded permit state, controlled by `RunRequest` and `CommonPermit` values.
+
+
+The `SelectionCode` determination prioritizes permit states: if neither normal nor degraded permits are active, the code defaults to 0. Otherwise, the code reflects which pairwise comparison is selected or if a degraded single-channel condition exists. Analyzing the calculations, Stage 3 calculates an average based on the chosen pair's values.
+
+Subsequent stages then determine `SelectedValue`: the stage-5 calculations determine if a single input value should be used, influenced by degraded inputs and a stage-4 degraded condition. The stage-6 calculations use averages of the pairs and a normal permit condition to determine the value.
+
+
+The calculations for `SelectedValue` involve multiple stages.  When `NormalPermit` is active and all three pairs are valid, the average of all three input values is used; otherwise, the average of the best-matching pair is used. If `NormalPermit` is false, `SelectedValue` becomes a single valid value if the degraded permit is active; otherwise, it is zero.
+
+Confirming the permit conditions: `NormalPermit` requires `RunRequest` and `CommonPermit` to be true along with at least one valid input pair. `AmbiguousPairPattern` occurs when exactly two pair comparisons are true. `DegradedPermit` needs `RunRequest`, `CommonPermit`, and `DegradeAuthorization` active, no valid input pairs, and a single valid input.
+
+
+This program implements a three-channel sensor voting and fallback selection routine that evaluates three integer inputs against validity flags and a tolerance threshold. For each pair of valid inputs, the absolute difference is calculated and compared to the tolerance to determine pairwise agreement, with a dedicated output flagging an ambiguous pattern whenever exactly two pairs agree. When both run request and common permit inputs are asserted, normal permit is granted if at least one pair is in agreement, and degraded permit is granted if no pairs agree, degrade authorization is active, and exactly one channel is valid. If normal permit conditions are satisfied and all three pairs agree, the selected value is calculated as the three-input floating-point average and the selection code is set to four; otherwise, under normal operation, the matching pair with the smallest absolute difference is selected—resolving ties by prioritizing the AB pair, then AC, and then BC—to compute a two-input average alongside a corresponding selection code of one, two, or three. When operating under degraded permit, the selected value is converted directly from the single valid channel with a selection code of five, six, or seven for channel A, B, or C, respectively; if neither normal nor degraded conditions are met, the selection code and selected value default to zero.

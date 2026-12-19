@@ -1,0 +1,26 @@
+inputVars:
+  RunRequest : BOOL
+  Stop : BOOL
+  InletValveOpenFb : BOOL
+  FlowOK : BOOL
+  ResetFault : BOOL
+  ValveConfirmTime : TIME := T#2s
+  FlowConfirmTime : TIME := T#3s
+  DrainTime : TIME := T#2s
+outputVars:
+  InletValveOpenCmd : BOOL
+  PumpRunCmd : BOOL
+  DrainValveCmd : BOOL
+  NoFlowFault : BOOL
+  CycleHeld : BOOL
+localVars:
+  R_RunReq : derived:Standard.R_TRIG
+  R_RunReq_Q : BOOL
+  RS_Cycle : derived:Standard.RS
+  TON_Valve : derived:Standard.TON
+  TON_Valve_Q : BOOL
+  TON_NoFlow : derived:Standard.TON
+  TON_NoFlow_Q : BOOL
+  RS_NoFlow : derived:Standard.RS
+  TOF_Drain : derived:Standard.TOF
+  TOF_Drain_Q : BOOL

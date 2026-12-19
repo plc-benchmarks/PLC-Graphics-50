@@ -1,0 +1,39 @@
+inputVars:
+  FlowRequest : BOOL
+  PathAHealthy : BOOL
+  PathBHealthy : BOOL
+  A_OpenFb : BOOL
+  A_ClosedFb : BOOL
+  B_OpenFb : BOOL
+  B_ClosedFb : BOOL
+  BypassOpenFb : BOOL
+  BypassClosedFb : BOOL
+  BypassAuthorized : BOOL
+  Reset : BOOL
+  EmergencyStop : BOOL
+  PathSwitchTimeout : TIME := T#3s
+  BypassMaxTime : TIME := T#8s
+outputVars:
+  OpenCmdA : BOOL
+  OpenCmdB : BOOL
+  OpenCmdBypass : BOOL
+  FlowPermit : BOOL
+  Switching : BOOL
+  BypassUsed : BOOL
+  FaultLatched : BOOL
+  FeedbackConflict : BOOL
+  ActivePath : DINT
+localVars:
+  RequestA : BOOL
+  RequestB : BOOL
+  RequestBypass : BOOL
+  SwitchWait : BOOL
+  RS_BypassUsed : derived:Standard.RS
+  RS_A : derived:Standard.RS
+  RS_B : derived:Standard.RS
+  RS_Bypass : derived:Standard.RS
+  TON_Switch : derived:Standard.TON
+  TON_Switch_Q : BOOL
+  TON_Bypass : derived:Standard.TON
+  TON_Bypass_Q : BOOL
+  RS_Fault : derived:Standard.RS

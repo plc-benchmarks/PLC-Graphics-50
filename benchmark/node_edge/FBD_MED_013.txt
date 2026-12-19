@@ -1,0 +1,131 @@
+POU FBD_MED_013
+LANGUAGE FBD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  MaintenanceRequest : BOOL
+  MaintenanceKey : BOOL
+  AutoRequest : BOOL
+  ManualRequest : BOOL
+  MaterialLevel : REAL
+  LevelMin : REAL := 10
+  LevelMax : REAL := 100
+  DriveHealthy : BOOL
+outputVars:
+  MaintenanceFeed : BOOL
+  AutoFeed : BOOL
+  ManualFeed : BOOL
+  RequestConflict : BOOL
+  RequestRejected : BOOL
+
+=== Network 1: MaintenanceFeed ===
+NODE [2] inVariable MaintenanceRequest
+NODE [3] inVariable MaintenanceKey
+NODE [4] inVariable DriveHealthy
+NODE [52] AND exec_order=0
+NODE [5] AND exec_order=1
+NODE [6] outVariable MaintenanceFeed
+EDGE [2].OUT -> [52].In1
+EDGE [3].OUT -> [52].In2
+EDGE [52].Out1 -> [5].In1
+EDGE [4].OUT -> [5].In2
+EDGE [5].Out1 -> [6].IN
+
+=== Network 2: AutoFeed ===
+NODE [8] inVariable AutoRequest
+NODE [9] inVariable DriveHealthy
+NODE [10] inVariable MaterialLevel
+NODE [11] inVariable LevelMin
+NODE [12] GE exec_order=2
+NODE [13] inVariable MaterialLevel
+NODE [14] inVariable LevelMax
+NODE [15] LE exec_order=3
+NODE [16] inVariable MaintenanceFeed
+NODE [17] NOT exec_order=4
+NODE [53] AND exec_order=5
+NODE [54] AND exec_order=6
+NODE [55] AND exec_order=7
+NODE [18] AND exec_order=8
+NODE [19] outVariable AutoFeed
+EDGE [10].OUT -> [12].In1
+EDGE [11].OUT -> [12].In2
+EDGE [13].OUT -> [15].In1
+EDGE [14].OUT -> [15].In2
+EDGE [16].OUT -> [17].In1
+EDGE [8].OUT -> [53].In1
+EDGE [9].OUT -> [53].In2
+EDGE [53].Out1 -> [54].In1
+EDGE [12].Out1 -> [54].In2
+EDGE [54].Out1 -> [55].In1
+EDGE [15].Out1 -> [55].In2
+EDGE [55].Out1 -> [18].In1
+EDGE [17].Out1 -> [18].In2
+EDGE [18].Out1 -> [19].IN
+
+=== Network 3: ManualFeed ===
+NODE [21] inVariable ManualRequest
+NODE [22] inVariable DriveHealthy
+NODE [23] inVariable MaintenanceFeed
+NODE [24] inVariable AutoFeed
+NODE [25] OR exec_order=9
+NODE [26] NOT exec_order=10
+NODE [56] AND exec_order=11
+NODE [27] AND exec_order=12
+NODE [28] outVariable ManualFeed
+EDGE [23].OUT -> [25].In1
+EDGE [24].OUT -> [25].In2
+EDGE [25].Out1 -> [26].In1
+EDGE [21].OUT -> [56].In1
+EDGE [22].OUT -> [56].In2
+EDGE [56].Out1 -> [27].In1
+EDGE [26].Out1 -> [27].In2
+EDGE [27].Out1 -> [28].IN
+
+=== Network 4: RequestConflict ===
+NODE [30] inVariable AutoRequest
+NODE [31] inVariable ManualRequest
+NODE [32] AND exec_order=13
+NODE [33] inVariable MaintenanceRequest
+NODE [34] inVariable AutoRequest
+NODE [35] inVariable ManualRequest
+NODE [36] OR exec_order=14
+NODE [37] AND exec_order=15
+NODE [38] OR exec_order=16
+NODE [39] outVariable RequestConflict
+EDGE [30].OUT -> [32].In1
+EDGE [31].OUT -> [32].In2
+EDGE [34].OUT -> [36].In1
+EDGE [35].OUT -> [36].In2
+EDGE [33].OUT -> [37].In1
+EDGE [36].Out1 -> [37].In2
+EDGE [32].Out1 -> [38].In1
+EDGE [37].Out1 -> [38].In2
+EDGE [38].Out1 -> [39].IN
+
+=== Network 5: RequestRejected ===
+NODE [41] inVariable MaintenanceRequest
+NODE [42] inVariable AutoRequest
+NODE [43] inVariable ManualRequest
+NODE [57] OR exec_order=17
+NODE [44] OR exec_order=18
+NODE [45] inVariable MaintenanceFeed
+NODE [46] inVariable AutoFeed
+NODE [47] inVariable ManualFeed
+NODE [58] OR exec_order=19
+NODE [48] OR exec_order=20
+NODE [49] NOT exec_order=21
+NODE [50] AND exec_order=22
+NODE [51] outVariable RequestRejected
+EDGE [41].OUT -> [57].In1
+EDGE [42].OUT -> [57].In2
+EDGE [57].Out1 -> [44].In1
+EDGE [43].OUT -> [44].In2
+EDGE [45].OUT -> [58].In1
+EDGE [46].OUT -> [58].In2
+EDGE [58].Out1 -> [48].In1
+EDGE [47].OUT -> [48].In2
+EDGE [48].Out1 -> [49].In1
+EDGE [44].Out1 -> [50].In1
+EDGE [49].Out1 -> [50].In2
+EDGE [50].Out1 -> [51].IN
+

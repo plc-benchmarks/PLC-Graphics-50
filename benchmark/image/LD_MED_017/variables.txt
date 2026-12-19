@@ -1,0 +1,15 @@
+inputVars:
+  VentRequest : BOOL
+  FireAlarm : BOOL
+  SmokeDetected : BOOL
+  Temperature : DINT
+  SmokeTempThreshold : DINT
+  SmokeRouteOpenFb : BOOL
+  EmergencyPowerReady : BOOL
+  VentHealthy : BOOL
+outputVars:
+  NormalVent : BOOL
+  EmergencySmokeFan : BOOL
+  SmokeSystemFault : BOOL
+  EmergencyMode : BOOL
+localVars:

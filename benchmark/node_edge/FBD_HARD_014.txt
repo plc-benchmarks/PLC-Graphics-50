@@ -1,0 +1,806 @@
+POU FBD_HARD_014
+LANGUAGE FBD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  Enable : BOOL
+  NightMode : BOOL
+  PedestrianButton : BOOL
+  ControllerFault : BOOL
+  Reset : BOOL
+outputVars:
+  NS_Red : BOOL
+  NS_Yellow : BOOL
+  NS_Green : BOOL
+  EW_Red : BOOL
+  EW_Yellow : BOOL
+  EW_Green : BOOL
+  PedestrianWalk : BOOL
+  NightYellowNS : BOOL
+  NightYellowEW : BOOL
+  FaultAllRed : BOOL
+  PedestrianPending : BOOL
+localVars:
+  Phase0 : BOOL
+  Phase1 : BOOL
+  Phase2 : BOOL
+  Phase3 : BOOL
+  Phase4 : BOOL
+  Phase5 : BOOL
+  R_Night : derived:Standard.R_TRIG
+  R_Night_Q : BOOL
+  F_Night : derived:Standard.F_TRIG
+  F_Night_Q : BOOL
+  R_Ped : derived:Standard.R_TRIG
+  R_Ped_Q : BOOL
+  RS_PedPending : derived:Standard.RS
+  TON_Phase0 : derived:Standard.TON
+  TON_Phase0_Q : BOOL
+  TON_Phase1 : derived:Standard.TON
+  TON_Phase1_Q : BOOL
+  TON_Phase2 : derived:Standard.TON
+  TON_Phase2_Q : BOOL
+  TON_Phase3 : derived:Standard.TON
+  TON_Phase3_Q : BOOL
+  TON_Phase4 : derived:Standard.TON
+  TON_Phase4_Q : BOOL
+  TON_Phase5 : derived:Standard.TON
+  TON_Phase5_Q : BOOL
+  RS_Phase0 : derived:Standard.RS
+  RS_Phase1 : derived:Standard.RS
+  RS_Phase2 : derived:Standard.RS
+  RS_Phase3 : derived:Standard.RS
+  RS_Phase4 : derived:Standard.RS
+  RS_Phase5 : derived:Standard.RS
+  TON_NightOff : derived:Standard.TON
+  TON_NightOff_Q : BOOL
+  TON_NightOn : derived:Standard.TON
+  TON_NightOn_Q : BOOL
+  RS_NightBlink : derived:Standard.RS
+
+=== Network 1: R_TRIG instance R_Night ===
+NODE [2] inVariable NightMode
+NODE [3] Standard.R_TRIG instance=R_Night exec_order=0
+NODE [4] outVariable R_Night_Q
+EDGE [2].OUT -> [3].CLK
+EDGE [3].Q -> [4].IN
+
+=== Network 2: F_TRIG instance F_Night ===
+NODE [6] inVariable NightMode
+NODE [7] Standard.F_TRIG instance=F_Night exec_order=1
+NODE [8] outVariable F_Night_Q
+EDGE [6].OUT -> [7].CLK
+EDGE [7].Q -> [8].IN
+
+=== Network 3: R_TRIG instance R_Ped ===
+NODE [10] inVariable PedestrianButton
+NODE [11] Standard.R_TRIG instance=R_Ped exec_order=2
+NODE [12] outVariable R_Ped_Q
+EDGE [10].OUT -> [11].CLK
+EDGE [11].Q -> [12].IN
+
+=== Network 4: RS instance RS_PedPending ===
+NODE [14] inVariable R_Ped_Q
+NODE [15] inVariable Reset
+NODE [16] inVariable PedestrianWalk
+NODE [17] OR exec_order=3
+NODE [18] Standard.RS instance=RS_PedPending exec_order=4
+NODE [19] outVariable PedestrianPending
+EDGE [15].OUT -> [17].In1
+EDGE [16].OUT -> [17].In2
+EDGE [14].OUT -> [18].SET
+EDGE [17].Out1 -> [18].RESET1
+EDGE [18].Q1 -> [19].IN
+
+=== Network 5: TON instance TON_Phase0 ===
+NODE [21] inVariable Enable
+NODE [22] inVariable NightMode
+NODE [23] NOT exec_order=5
+NODE [24] inVariable Phase0
+NODE [313] AND exec_order=6
+NODE [25] AND exec_order=7
+NODE [26] inVariable T#1s
+NODE [27] Standard.TON instance=TON_Phase0 exec_order=8
+NODE [28] outVariable TON_Phase0_Q
+EDGE [22].OUT -> [23].In1
+EDGE [21].OUT -> [313].In1
+EDGE [23].Out1 -> [313].In2
+EDGE [313].Out1 -> [25].In1
+EDGE [24].OUT -> [25].In2
+EDGE [25].Out1 -> [27].IN
+EDGE [26].OUT -> [27].PT
+EDGE [27].Q -> [28].IN
+
+=== Network 6: TON instance TON_Phase1 ===
+NODE [30] inVariable Enable
+NODE [31] inVariable NightMode
+NODE [32] NOT exec_order=9
+NODE [33] inVariable Phase1
+NODE [314] AND exec_order=10
+NODE [34] AND exec_order=11
+NODE [35] inVariable T#500ms
+NODE [36] Standard.TON instance=TON_Phase1 exec_order=12
+NODE [37] outVariable TON_Phase1_Q
+EDGE [31].OUT -> [32].In1
+EDGE [30].OUT -> [314].In1
+EDGE [32].Out1 -> [314].In2
+EDGE [314].Out1 -> [34].In1
+EDGE [33].OUT -> [34].In2
+EDGE [34].Out1 -> [36].IN
+EDGE [35].OUT -> [36].PT
+EDGE [36].Q -> [37].IN
+
+=== Network 7: TON instance TON_Phase2 ===
+NODE [39] inVariable Enable
+NODE [40] inVariable NightMode
+NODE [41] NOT exec_order=13
+NODE [42] inVariable Phase2
+NODE [315] AND exec_order=14
+NODE [43] AND exec_order=15
+NODE [44] inVariable T#200ms
+NODE [45] Standard.TON instance=TON_Phase2 exec_order=16
+NODE [46] outVariable TON_Phase2_Q
+EDGE [40].OUT -> [41].In1
+EDGE [39].OUT -> [315].In1
+EDGE [41].Out1 -> [315].In2
+EDGE [315].Out1 -> [43].In1
+EDGE [42].OUT -> [43].In2
+EDGE [43].Out1 -> [45].IN
+EDGE [44].OUT -> [45].PT
+EDGE [45].Q -> [46].IN
+
+=== Network 8: TON instance TON_Phase3 ===
+NODE [48] inVariable Enable
+NODE [49] inVariable NightMode
+NODE [50] NOT exec_order=17
+NODE [51] inVariable Phase3
+NODE [316] AND exec_order=18
+NODE [52] AND exec_order=19
+NODE [53] inVariable T#1s
+NODE [54] Standard.TON instance=TON_Phase3 exec_order=20
+NODE [55] outVariable TON_Phase3_Q
+EDGE [49].OUT -> [50].In1
+EDGE [48].OUT -> [316].In1
+EDGE [50].Out1 -> [316].In2
+EDGE [316].Out1 -> [52].In1
+EDGE [51].OUT -> [52].In2
+EDGE [52].Out1 -> [54].IN
+EDGE [53].OUT -> [54].PT
+EDGE [54].Q -> [55].IN
+
+=== Network 9: TON instance TON_Phase4 ===
+NODE [57] inVariable Enable
+NODE [58] inVariable NightMode
+NODE [59] NOT exec_order=21
+NODE [60] inVariable Phase4
+NODE [317] AND exec_order=22
+NODE [61] AND exec_order=23
+NODE [62] inVariable T#500ms
+NODE [63] Standard.TON instance=TON_Phase4 exec_order=24
+NODE [64] outVariable TON_Phase4_Q
+EDGE [58].OUT -> [59].In1
+EDGE [57].OUT -> [317].In1
+EDGE [59].Out1 -> [317].In2
+EDGE [317].Out1 -> [61].In1
+EDGE [60].OUT -> [61].In2
+EDGE [61].Out1 -> [63].IN
+EDGE [62].OUT -> [63].PT
+EDGE [63].Q -> [64].IN
+
+=== Network 10: TON instance TON_Phase5 ===
+NODE [66] inVariable Enable
+NODE [67] inVariable NightMode
+NODE [68] NOT exec_order=25
+NODE [69] inVariable Phase5
+NODE [318] AND exec_order=26
+NODE [70] AND exec_order=27
+NODE [71] inVariable T#200ms
+NODE [72] Standard.TON instance=TON_Phase5 exec_order=28
+NODE [73] outVariable TON_Phase5_Q
+EDGE [67].OUT -> [68].In1
+EDGE [66].OUT -> [318].In1
+EDGE [68].Out1 -> [318].In2
+EDGE [318].Out1 -> [70].In1
+EDGE [69].OUT -> [70].In2
+EDGE [70].Out1 -> [72].IN
+EDGE [71].OUT -> [72].PT
+EDGE [72].Q -> [73].IN
+
+=== Network 11: RS instance RS_Phase0 ===
+NODE [75] inVariable Enable
+NODE [76] inVariable NightMode
+NODE [77] NOT exec_order=29
+NODE [78] inVariable ControllerFault
+NODE [79] NOT exec_order=30
+NODE [80] inVariable Phase0
+NODE [81] inVariable Phase1
+NODE [82] inVariable Phase2
+NODE [83] inVariable Phase3
+NODE [84] inVariable Phase4
+NODE [85] inVariable Phase5
+NODE [319] OR exec_order=31
+NODE [320] OR exec_order=32
+NODE [321] OR exec_order=33
+NODE [322] OR exec_order=34
+NODE [86] OR exec_order=35
+NODE [87] NOT exec_order=36
+NODE [323] AND exec_order=37
+NODE [324] AND exec_order=38
+NODE [88] AND exec_order=39
+NODE [89] inVariable TON_Phase5_Q
+NODE [90] inVariable R_Night_Q
+NODE [91] inVariable F_Night_Q
+NODE [92] inVariable Reset
+NODE [325] OR exec_order=40
+NODE [93] OR exec_order=41
+NODE [94] NOT exec_order=42
+NODE [95] AND exec_order=43
+NODE [96] OR exec_order=44
+NODE [97] inVariable TON_Phase0_Q
+NODE [98] inVariable NightMode
+NODE [99] inVariable ControllerFault
+NODE [100] inVariable Enable
+NODE [101] NOT exec_order=45
+NODE [102] inVariable R_Night_Q
+NODE [103] inVariable F_Night_Q
+NODE [104] inVariable Reset
+NODE [326] OR exec_order=46
+NODE [327] OR exec_order=47
+NODE [328] OR exec_order=48
+NODE [329] OR exec_order=49
+NODE [330] OR exec_order=50
+NODE [105] OR exec_order=51
+NODE [106] Standard.RS instance=RS_Phase0 exec_order=52
+NODE [107] outVariable Phase0
+EDGE [76].OUT -> [77].In1
+EDGE [78].OUT -> [79].In1
+EDGE [80].OUT -> [319].In1
+EDGE [81].OUT -> [319].In2
+EDGE [319].Out1 -> [320].In1
+EDGE [82].OUT -> [320].In2
+EDGE [320].Out1 -> [321].In1
+EDGE [83].OUT -> [321].In2
+EDGE [321].Out1 -> [322].In1
+EDGE [84].OUT -> [322].In2
+EDGE [322].Out1 -> [86].In1
+EDGE [85].OUT -> [86].In2
+EDGE [86].Out1 -> [87].In1
+EDGE [75].OUT -> [323].In1
+EDGE [77].Out1 -> [323].In2
+EDGE [323].Out1 -> [324].In1
+EDGE [79].Out1 -> [324].In2
+EDGE [324].Out1 -> [88].In1
+EDGE [87].Out1 -> [88].In2
+EDGE [90].OUT -> [325].In1
+EDGE [91].OUT -> [325].In2
+EDGE [325].Out1 -> [93].In1
+EDGE [92].OUT -> [93].In2
+EDGE [93].Out1 -> [94].In1
+EDGE [89].OUT -> [95].In1
+EDGE [94].Out1 -> [95].In2
+EDGE [88].Out1 -> [96].In1
+EDGE [95].Out1 -> [96].In2
+EDGE [100].OUT -> [101].In1
+EDGE [97].OUT -> [326].In1
+EDGE [98].OUT -> [326].In2
+EDGE [326].Out1 -> [327].In1
+EDGE [99].OUT -> [327].In2
+EDGE [327].Out1 -> [328].In1
+EDGE [101].Out1 -> [328].In2
+EDGE [328].Out1 -> [329].In1
+EDGE [102].OUT -> [329].In2
+EDGE [329].Out1 -> [330].In1
+EDGE [103].OUT -> [330].In2
+EDGE [330].Out1 -> [105].In1
+EDGE [104].OUT -> [105].In2
+EDGE [96].Out1 -> [106].SET
+EDGE [105].Out1 -> [106].RESET1
+EDGE [106].Q1 -> [107].IN
+
+=== Network 12: RS instance RS_Phase1 ===
+NODE [109] inVariable TON_Phase0_Q
+NODE [110] inVariable NightMode
+NODE [111] NOT exec_order=53
+NODE [112] inVariable ControllerFault
+NODE [113] NOT exec_order=54
+NODE [114] inVariable Enable
+NODE [331] AND exec_order=55
+NODE [332] AND exec_order=56
+NODE [115] AND exec_order=57
+NODE [116] inVariable TON_Phase1_Q
+NODE [117] inVariable NightMode
+NODE [118] inVariable ControllerFault
+NODE [119] inVariable Enable
+NODE [120] NOT exec_order=58
+NODE [121] inVariable R_Night_Q
+NODE [122] inVariable F_Night_Q
+NODE [123] inVariable Reset
+NODE [333] OR exec_order=59
+NODE [334] OR exec_order=60
+NODE [335] OR exec_order=61
+NODE [336] OR exec_order=62
+NODE [337] OR exec_order=63
+NODE [124] OR exec_order=64
+NODE [125] Standard.RS instance=RS_Phase1 exec_order=65
+NODE [126] outVariable Phase1
+EDGE [110].OUT -> [111].In1
+EDGE [112].OUT -> [113].In1
+EDGE [109].OUT -> [331].In1
+EDGE [111].Out1 -> [331].In2
+EDGE [331].Out1 -> [332].In1
+EDGE [113].Out1 -> [332].In2
+EDGE [332].Out1 -> [115].In1
+EDGE [114].OUT -> [115].In2
+EDGE [119].OUT -> [120].In1
+EDGE [116].OUT -> [333].In1
+EDGE [117].OUT -> [333].In2
+EDGE [333].Out1 -> [334].In1
+EDGE [118].OUT -> [334].In2
+EDGE [334].Out1 -> [335].In1
+EDGE [120].Out1 -> [335].In2
+EDGE [335].Out1 -> [336].In1
+EDGE [121].OUT -> [336].In2
+EDGE [336].Out1 -> [337].In1
+EDGE [122].OUT -> [337].In2
+EDGE [337].Out1 -> [124].In1
+EDGE [123].OUT -> [124].In2
+EDGE [115].Out1 -> [125].SET
+EDGE [124].Out1 -> [125].RESET1
+EDGE [125].Q1 -> [126].IN
+
+=== Network 13: RS instance RS_Phase2 ===
+NODE [128] inVariable TON_Phase1_Q
+NODE [129] inVariable NightMode
+NODE [130] NOT exec_order=66
+NODE [131] inVariable ControllerFault
+NODE [132] NOT exec_order=67
+NODE [133] inVariable Enable
+NODE [338] AND exec_order=68
+NODE [339] AND exec_order=69
+NODE [134] AND exec_order=70
+NODE [135] inVariable TON_Phase2_Q
+NODE [136] inVariable NightMode
+NODE [137] inVariable ControllerFault
+NODE [138] inVariable Enable
+NODE [139] NOT exec_order=71
+NODE [140] inVariable R_Night_Q
+NODE [141] inVariable F_Night_Q
+NODE [142] inVariable Reset
+NODE [340] OR exec_order=72
+NODE [341] OR exec_order=73
+NODE [342] OR exec_order=74
+NODE [343] OR exec_order=75
+NODE [344] OR exec_order=76
+NODE [143] OR exec_order=77
+NODE [144] Standard.RS instance=RS_Phase2 exec_order=78
+NODE [145] outVariable Phase2
+EDGE [129].OUT -> [130].In1
+EDGE [131].OUT -> [132].In1
+EDGE [128].OUT -> [338].In1
+EDGE [130].Out1 -> [338].In2
+EDGE [338].Out1 -> [339].In1
+EDGE [132].Out1 -> [339].In2
+EDGE [339].Out1 -> [134].In1
+EDGE [133].OUT -> [134].In2
+EDGE [138].OUT -> [139].In1
+EDGE [135].OUT -> [340].In1
+EDGE [136].OUT -> [340].In2
+EDGE [340].Out1 -> [341].In1
+EDGE [137].OUT -> [341].In2
+EDGE [341].Out1 -> [342].In1
+EDGE [139].Out1 -> [342].In2
+EDGE [342].Out1 -> [343].In1
+EDGE [140].OUT -> [343].In2
+EDGE [343].Out1 -> [344].In1
+EDGE [141].OUT -> [344].In2
+EDGE [344].Out1 -> [143].In1
+EDGE [142].OUT -> [143].In2
+EDGE [134].Out1 -> [144].SET
+EDGE [143].Out1 -> [144].RESET1
+EDGE [144].Q1 -> [145].IN
+
+=== Network 14: RS instance RS_Phase3 ===
+NODE [147] inVariable TON_Phase2_Q
+NODE [148] inVariable NightMode
+NODE [149] NOT exec_order=79
+NODE [150] inVariable ControllerFault
+NODE [151] NOT exec_order=80
+NODE [152] inVariable Enable
+NODE [345] AND exec_order=81
+NODE [346] AND exec_order=82
+NODE [153] AND exec_order=83
+NODE [154] inVariable TON_Phase3_Q
+NODE [155] inVariable NightMode
+NODE [156] inVariable ControllerFault
+NODE [157] inVariable Enable
+NODE [158] NOT exec_order=84
+NODE [159] inVariable R_Night_Q
+NODE [160] inVariable F_Night_Q
+NODE [161] inVariable Reset
+NODE [347] OR exec_order=85
+NODE [348] OR exec_order=86
+NODE [349] OR exec_order=87
+NODE [350] OR exec_order=88
+NODE [351] OR exec_order=89
+NODE [162] OR exec_order=90
+NODE [163] Standard.RS instance=RS_Phase3 exec_order=91
+NODE [164] outVariable Phase3
+EDGE [148].OUT -> [149].In1
+EDGE [150].OUT -> [151].In1
+EDGE [147].OUT -> [345].In1
+EDGE [149].Out1 -> [345].In2
+EDGE [345].Out1 -> [346].In1
+EDGE [151].Out1 -> [346].In2
+EDGE [346].Out1 -> [153].In1
+EDGE [152].OUT -> [153].In2
+EDGE [157].OUT -> [158].In1
+EDGE [154].OUT -> [347].In1
+EDGE [155].OUT -> [347].In2
+EDGE [347].Out1 -> [348].In1
+EDGE [156].OUT -> [348].In2
+EDGE [348].Out1 -> [349].In1
+EDGE [158].Out1 -> [349].In2
+EDGE [349].Out1 -> [350].In1
+EDGE [159].OUT -> [350].In2
+EDGE [350].Out1 -> [351].In1
+EDGE [160].OUT -> [351].In2
+EDGE [351].Out1 -> [162].In1
+EDGE [161].OUT -> [162].In2
+EDGE [153].Out1 -> [163].SET
+EDGE [162].Out1 -> [163].RESET1
+EDGE [163].Q1 -> [164].IN
+
+=== Network 15: RS instance RS_Phase4 ===
+NODE [166] inVariable TON_Phase3_Q
+NODE [167] inVariable NightMode
+NODE [168] NOT exec_order=92
+NODE [169] inVariable ControllerFault
+NODE [170] NOT exec_order=93
+NODE [171] inVariable Enable
+NODE [352] AND exec_order=94
+NODE [353] AND exec_order=95
+NODE [172] AND exec_order=96
+NODE [173] inVariable TON_Phase4_Q
+NODE [174] inVariable NightMode
+NODE [175] inVariable ControllerFault
+NODE [176] inVariable Enable
+NODE [177] NOT exec_order=97
+NODE [178] inVariable R_Night_Q
+NODE [179] inVariable F_Night_Q
+NODE [180] inVariable Reset
+NODE [354] OR exec_order=98
+NODE [355] OR exec_order=99
+NODE [356] OR exec_order=100
+NODE [357] OR exec_order=101
+NODE [358] OR exec_order=102
+NODE [181] OR exec_order=103
+NODE [182] Standard.RS instance=RS_Phase4 exec_order=104
+NODE [183] outVariable Phase4
+EDGE [167].OUT -> [168].In1
+EDGE [169].OUT -> [170].In1
+EDGE [166].OUT -> [352].In1
+EDGE [168].Out1 -> [352].In2
+EDGE [352].Out1 -> [353].In1
+EDGE [170].Out1 -> [353].In2
+EDGE [353].Out1 -> [172].In1
+EDGE [171].OUT -> [172].In2
+EDGE [176].OUT -> [177].In1
+EDGE [173].OUT -> [354].In1
+EDGE [174].OUT -> [354].In2
+EDGE [354].Out1 -> [355].In1
+EDGE [175].OUT -> [355].In2
+EDGE [355].Out1 -> [356].In1
+EDGE [177].Out1 -> [356].In2
+EDGE [356].Out1 -> [357].In1
+EDGE [178].OUT -> [357].In2
+EDGE [357].Out1 -> [358].In1
+EDGE [179].OUT -> [358].In2
+EDGE [358].Out1 -> [181].In1
+EDGE [180].OUT -> [181].In2
+EDGE [172].Out1 -> [182].SET
+EDGE [181].Out1 -> [182].RESET1
+EDGE [182].Q1 -> [183].IN
+
+=== Network 16: RS instance RS_Phase5 ===
+NODE [185] inVariable TON_Phase4_Q
+NODE [186] inVariable NightMode
+NODE [187] NOT exec_order=105
+NODE [188] inVariable ControllerFault
+NODE [189] NOT exec_order=106
+NODE [190] inVariable Enable
+NODE [359] AND exec_order=107
+NODE [360] AND exec_order=108
+NODE [191] AND exec_order=109
+NODE [192] inVariable TON_Phase5_Q
+NODE [193] inVariable NightMode
+NODE [194] inVariable ControllerFault
+NODE [195] inVariable Enable
+NODE [196] NOT exec_order=110
+NODE [197] inVariable R_Night_Q
+NODE [198] inVariable F_Night_Q
+NODE [199] inVariable Reset
+NODE [361] OR exec_order=111
+NODE [362] OR exec_order=112
+NODE [363] OR exec_order=113
+NODE [364] OR exec_order=114
+NODE [365] OR exec_order=115
+NODE [200] OR exec_order=116
+NODE [201] Standard.RS instance=RS_Phase5 exec_order=117
+NODE [202] outVariable Phase5
+EDGE [186].OUT -> [187].In1
+EDGE [188].OUT -> [189].In1
+EDGE [185].OUT -> [359].In1
+EDGE [187].Out1 -> [359].In2
+EDGE [359].Out1 -> [360].In1
+EDGE [189].Out1 -> [360].In2
+EDGE [360].Out1 -> [191].In1
+EDGE [190].OUT -> [191].In2
+EDGE [195].OUT -> [196].In1
+EDGE [192].OUT -> [361].In1
+EDGE [193].OUT -> [361].In2
+EDGE [361].Out1 -> [362].In1
+EDGE [194].OUT -> [362].In2
+EDGE [362].Out1 -> [363].In1
+EDGE [196].Out1 -> [363].In2
+EDGE [363].Out1 -> [364].In1
+EDGE [197].OUT -> [364].In2
+EDGE [364].Out1 -> [365].In1
+EDGE [198].OUT -> [365].In2
+EDGE [365].Out1 -> [200].In1
+EDGE [199].OUT -> [200].In2
+EDGE [191].Out1 -> [201].SET
+EDGE [200].Out1 -> [201].RESET1
+EDGE [201].Q1 -> [202].IN
+
+=== Network 17: TON instance TON_NightOff ===
+NODE [204] inVariable Enable
+NODE [205] inVariable NightMode
+NODE [206] inVariable NightYellowNS
+NODE [207] NOT exec_order=118
+NODE [366] AND exec_order=119
+NODE [208] AND exec_order=120
+NODE [209] inVariable T#500ms
+NODE [210] Standard.TON instance=TON_NightOff exec_order=121
+NODE [211] outVariable TON_NightOff_Q
+EDGE [206].OUT -> [207].In1
+EDGE [204].OUT -> [366].In1
+EDGE [205].OUT -> [366].In2
+EDGE [366].Out1 -> [208].In1
+EDGE [207].Out1 -> [208].In2
+EDGE [208].Out1 -> [210].IN
+EDGE [209].OUT -> [210].PT
+EDGE [210].Q -> [211].IN
+
+=== Network 18: TON instance TON_NightOn ===
+NODE [213] inVariable Enable
+NODE [214] inVariable NightMode
+NODE [215] inVariable NightYellowNS
+NODE [367] AND exec_order=122
+NODE [216] AND exec_order=123
+NODE [217] inVariable T#500ms
+NODE [218] Standard.TON instance=TON_NightOn exec_order=124
+NODE [219] outVariable TON_NightOn_Q
+EDGE [213].OUT -> [367].In1
+EDGE [214].OUT -> [367].In2
+EDGE [367].Out1 -> [216].In1
+EDGE [215].OUT -> [216].In2
+EDGE [216].Out1 -> [218].IN
+EDGE [217].OUT -> [218].PT
+EDGE [218].Q -> [219].IN
+
+=== Network 19: RS instance RS_NightBlink ===
+NODE [221] inVariable TON_NightOff_Q
+NODE [222] inVariable TON_NightOn_Q
+NODE [223] inVariable NightMode
+NODE [224] NOT exec_order=125
+NODE [225] inVariable Enable
+NODE [226] NOT exec_order=126
+NODE [227] inVariable ControllerFault
+NODE [228] inVariable Reset
+NODE [368] OR exec_order=127
+NODE [369] OR exec_order=128
+NODE [370] OR exec_order=129
+NODE [229] OR exec_order=130
+NODE [230] Standard.RS instance=RS_NightBlink exec_order=131
+NODE [231] outVariable NightYellowNS
+EDGE [223].OUT -> [224].In1
+EDGE [225].OUT -> [226].In1
+EDGE [222].OUT -> [368].In1
+EDGE [224].Out1 -> [368].In2
+EDGE [368].Out1 -> [369].In1
+EDGE [226].Out1 -> [369].In2
+EDGE [369].Out1 -> [370].In1
+EDGE [227].OUT -> [370].In2
+EDGE [370].Out1 -> [229].In1
+EDGE [228].OUT -> [229].In2
+EDGE [221].OUT -> [230].SET
+EDGE [229].Out1 -> [230].RESET1
+EDGE [230].Q1 -> [231].IN
+
+=== Network 20: NightYellowEW ===
+NODE [233] inVariable NightYellowNS
+NODE [234] outVariable NightYellowEW
+EDGE [233].OUT -> [234].IN
+
+=== Network 21: FaultAllRed ===
+NODE [236] inVariable ControllerFault
+NODE [237] inVariable Enable
+NODE [238] NOT exec_order=132
+NODE [239] OR exec_order=133
+NODE [240] outVariable FaultAllRed
+EDGE [237].OUT -> [238].In1
+EDGE [236].OUT -> [239].In1
+EDGE [238].Out1 -> [239].In2
+EDGE [239].Out1 -> [240].IN
+
+=== Network 22: NS_Green ===
+NODE [242] inVariable Enable
+NODE [243] inVariable NightMode
+NODE [244] NOT exec_order=134
+NODE [245] inVariable ControllerFault
+NODE [246] NOT exec_order=135
+NODE [247] inVariable Phase0
+NODE [371] AND exec_order=136
+NODE [372] AND exec_order=137
+NODE [248] AND exec_order=138
+NODE [249] outVariable NS_Green
+EDGE [243].OUT -> [244].In1
+EDGE [245].OUT -> [246].In1
+EDGE [242].OUT -> [371].In1
+EDGE [244].Out1 -> [371].In2
+EDGE [371].Out1 -> [372].In1
+EDGE [246].Out1 -> [372].In2
+EDGE [372].Out1 -> [248].In1
+EDGE [247].OUT -> [248].In2
+EDGE [248].Out1 -> [249].IN
+
+=== Network 23: NS_Yellow ===
+NODE [251] inVariable Enable
+NODE [252] inVariable NightMode
+NODE [253] NOT exec_order=139
+NODE [254] inVariable ControllerFault
+NODE [255] NOT exec_order=140
+NODE [256] inVariable Phase1
+NODE [373] AND exec_order=141
+NODE [374] AND exec_order=142
+NODE [257] AND exec_order=143
+NODE [258] outVariable NS_Yellow
+EDGE [252].OUT -> [253].In1
+EDGE [254].OUT -> [255].In1
+EDGE [251].OUT -> [373].In1
+EDGE [253].Out1 -> [373].In2
+EDGE [373].Out1 -> [374].In1
+EDGE [255].Out1 -> [374].In2
+EDGE [374].Out1 -> [257].In1
+EDGE [256].OUT -> [257].In2
+EDGE [257].Out1 -> [258].IN
+
+=== Network 24: NS_Red ===
+NODE [260] inVariable FaultAllRed
+NODE [261] inVariable Enable
+NODE [262] inVariable NightMode
+NODE [263] NOT exec_order=144
+NODE [264] inVariable Phase2
+NODE [265] inVariable Phase3
+NODE [266] inVariable Phase4
+NODE [267] inVariable Phase5
+NODE [375] OR exec_order=145
+NODE [376] OR exec_order=146
+NODE [268] OR exec_order=147
+NODE [377] AND exec_order=148
+NODE [269] AND exec_order=149
+NODE [270] OR exec_order=150
+NODE [271] outVariable NS_Red
+EDGE [262].OUT -> [263].In1
+EDGE [264].OUT -> [375].In1
+EDGE [265].OUT -> [375].In2
+EDGE [375].Out1 -> [376].In1
+EDGE [266].OUT -> [376].In2
+EDGE [376].Out1 -> [268].In1
+EDGE [267].OUT -> [268].In2
+EDGE [261].OUT -> [377].In1
+EDGE [263].Out1 -> [377].In2
+EDGE [377].Out1 -> [269].In1
+EDGE [268].Out1 -> [269].In2
+EDGE [260].OUT -> [270].In1
+EDGE [269].Out1 -> [270].In2
+EDGE [270].Out1 -> [271].IN
+
+=== Network 25: EW_Green ===
+NODE [273] inVariable Enable
+NODE [274] inVariable NightMode
+NODE [275] NOT exec_order=151
+NODE [276] inVariable ControllerFault
+NODE [277] NOT exec_order=152
+NODE [278] inVariable Phase3
+NODE [378] AND exec_order=153
+NODE [379] AND exec_order=154
+NODE [279] AND exec_order=155
+NODE [280] outVariable EW_Green
+EDGE [274].OUT -> [275].In1
+EDGE [276].OUT -> [277].In1
+EDGE [273].OUT -> [378].In1
+EDGE [275].Out1 -> [378].In2
+EDGE [378].Out1 -> [379].In1
+EDGE [277].Out1 -> [379].In2
+EDGE [379].Out1 -> [279].In1
+EDGE [278].OUT -> [279].In2
+EDGE [279].Out1 -> [280].IN
+
+=== Network 26: EW_Yellow ===
+NODE [282] inVariable Enable
+NODE [283] inVariable NightMode
+NODE [284] NOT exec_order=156
+NODE [285] inVariable ControllerFault
+NODE [286] NOT exec_order=157
+NODE [287] inVariable Phase4
+NODE [380] AND exec_order=158
+NODE [381] AND exec_order=159
+NODE [288] AND exec_order=160
+NODE [289] outVariable EW_Yellow
+EDGE [283].OUT -> [284].In1
+EDGE [285].OUT -> [286].In1
+EDGE [282].OUT -> [380].In1
+EDGE [284].Out1 -> [380].In2
+EDGE [380].Out1 -> [381].In1
+EDGE [286].Out1 -> [381].In2
+EDGE [381].Out1 -> [288].In1
+EDGE [287].OUT -> [288].In2
+EDGE [288].Out1 -> [289].IN
+
+=== Network 27: EW_Red ===
+NODE [291] inVariable FaultAllRed
+NODE [292] inVariable Enable
+NODE [293] inVariable NightMode
+NODE [294] NOT exec_order=161
+NODE [295] inVariable Phase0
+NODE [296] inVariable Phase1
+NODE [297] inVariable Phase2
+NODE [298] inVariable Phase5
+NODE [382] OR exec_order=162
+NODE [383] OR exec_order=163
+NODE [299] OR exec_order=164
+NODE [384] AND exec_order=165
+NODE [300] AND exec_order=166
+NODE [301] OR exec_order=167
+NODE [302] outVariable EW_Red
+EDGE [293].OUT -> [294].In1
+EDGE [295].OUT -> [382].In1
+EDGE [296].OUT -> [382].In2
+EDGE [382].Out1 -> [383].In1
+EDGE [297].OUT -> [383].In2
+EDGE [383].Out1 -> [299].In1
+EDGE [298].OUT -> [299].In2
+EDGE [292].OUT -> [384].In1
+EDGE [294].Out1 -> [384].In2
+EDGE [384].Out1 -> [300].In1
+EDGE [299].Out1 -> [300].In2
+EDGE [291].OUT -> [301].In1
+EDGE [300].Out1 -> [301].In2
+EDGE [301].Out1 -> [302].IN
+
+=== Network 28: PedestrianWalk ===
+NODE [304] inVariable PedestrianPending
+NODE [305] inVariable Phase2
+NODE [306] inVariable ControllerFault
+NODE [307] NOT exec_order=168
+NODE [308] inVariable Enable
+NODE [309] inVariable NightMode
+NODE [310] NOT exec_order=169
+NODE [385] AND exec_order=170
+NODE [386] AND exec_order=171
+NODE [387] AND exec_order=172
+NODE [311] AND exec_order=173
+NODE [312] outVariable PedestrianWalk
+EDGE [306].OUT -> [307].In1
+EDGE [309].OUT -> [310].In1
+EDGE [304].OUT -> [385].In1
+EDGE [305].OUT -> [385].In2
+EDGE [385].Out1 -> [386].In1
+EDGE [307].Out1 -> [386].In2
+EDGE [386].Out1 -> [387].In1
+EDGE [308].OUT -> [387].In2
+EDGE [387].Out1 -> [311].In1
+EDGE [310].Out1 -> [311].In2
+EDGE [311].Out1 -> [312].IN
+

@@ -1,0 +1,15 @@
+inputVars:
+  Recipe : DINT
+  MeasuredWeight : REAL
+  FineMin : REAL
+  FineMax : REAL
+  CoarseMin : REAL
+  CoarseMax : REAL
+  HopperReady : BOOL
+  GuardClosed : BOOL
+  FeederReady : BOOL
+outputVars:
+  FineValve : BOOL
+  CoarseValve : BOOL
+  RecipeReject : BOOL
+localVars:

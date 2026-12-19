@@ -1,0 +1,284 @@
+POU LD_HARD_008
+LANGUAGE LD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  Start : BOOL
+  WashPermit : BOOL
+  WaterOK : BOOL
+  Reset : BOOL
+  BatchTarget : WORD := WORD#4
+  PreRinseTime : TIME := T#1s
+  MainWashTime : TIME := T#2s
+  FinalRinseTime : TIME := T#1s
+outputVars:
+  PreRinseValve : BOOL
+  MainWashValve : BOOL
+  FinalRinseValve : BOOL
+  BatchDone : BOOL
+  FaultLatched : BOOL
+  CyclePulse : BOOL
+  CompletedCycles : WORD
+  PreStage : BOOL
+  MainStage : BOOL
+  FinalStage : BOOL
+localVars:
+  R_StartWash : derived:Standard.R_TRIG
+  R_StartWash_Q : BOOL
+  RS_Fault : derived:Standard.RS
+  TON_Pre : derived:Standard.TON
+  TON_Pre_Q : BOOL
+  TON_Main : derived:Standard.TON
+  TON_Main_Q : BOOL
+  TON_Final : derived:Standard.TON
+  TON_Final_Q : BOOL
+  RS_Pre : derived:Standard.RS
+  RS_Main : derived:Standard.RS
+  RS_Final : derived:Standard.RS
+  CTU_Cycle : derived:Standard.CTU
+  CTU_Cycle_Q : BOOL
+  RS_Batch : derived:Standard.RS
+
+=== Network 1: R_TRIG instance R_StartWash ===
+NODE [2] inVariable Start
+NODE [3] Standard.R_TRIG instance=R_StartWash exec_order=0
+NODE [4] coil R_StartWash_Q
+EDGE [2].OUT -> [3].CLK
+EDGE [3].Q -> [4].IN
+
+=== Network 2: RS instance RS_Fault ===
+NODE [6] inVariable WaterOK
+NODE [7] NOT exec_order=1
+NODE [8] inVariable Reset
+NODE [9] inVariable WaterOK
+NODE [10] AND exec_order=2
+NODE [11] Standard.RS instance=RS_Fault exec_order=3
+NODE [12] coil FaultLatched
+EDGE [6].OUT -> [7].In1
+EDGE [8].OUT -> [10].In1
+EDGE [9].OUT -> [10].In2
+EDGE [7].Out1 -> [11].SET
+EDGE [10].Out1 -> [11].RESET1
+EDGE [11].Q1 -> [12].IN
+
+=== Network 3: TON instance TON_Pre ===
+NODE [14] inVariable PreStage
+NODE [15] inVariable PreRinseTime
+NODE [16] Standard.TON instance=TON_Pre exec_order=4
+NODE [17] coil TON_Pre_Q
+EDGE [14].OUT -> [16].IN
+EDGE [15].OUT -> [16].PT
+EDGE [16].Q -> [17].IN
+
+=== Network 4: TON instance TON_Main ===
+NODE [19] inVariable MainStage
+NODE [20] inVariable MainWashTime
+NODE [21] Standard.TON instance=TON_Main exec_order=5
+NODE [22] coil TON_Main_Q
+EDGE [19].OUT -> [21].IN
+EDGE [20].OUT -> [21].PT
+EDGE [21].Q -> [22].IN
+
+=== Network 5: TON instance TON_Final ===
+NODE [24] inVariable FinalStage
+NODE [25] inVariable FinalRinseTime
+NODE [26] Standard.TON instance=TON_Final exec_order=6
+NODE [27] coil TON_Final_Q
+EDGE [24].OUT -> [26].IN
+EDGE [25].OUT -> [26].PT
+EDGE [26].Q -> [27].IN
+
+=== Network 6: RS instance RS_Pre ===
+NODE [29] inVariable R_StartWash_Q
+NODE [30] inVariable WashPermit
+NODE [31] inVariable WaterOK
+NODE [32] inVariable FaultLatched
+NODE [33] NOT exec_order=7
+NODE [34] inVariable BatchDone
+NODE [35] NOT exec_order=8
+NODE [2147483647] AND exec_order=9
+NODE [2147483648] AND exec_order=10
+NODE [2147483649] AND exec_order=11
+NODE [36] AND exec_order=12
+NODE [37] inVariable TON_Pre_Q
+NODE [38] inVariable WashPermit
+NODE [39] inVariable WaterOK
+NODE [40] inVariable FaultLatched
+NODE [41] NOT exec_order=13
+NODE [2147483650] AND exec_order=14
+NODE [42] AND exec_order=15
+NODE [43] NOT exec_order=16
+NODE [44] OR exec_order=17
+NODE [45] Standard.RS instance=RS_Pre exec_order=18
+NODE [46] coil PreStage
+EDGE [32].OUT -> [33].In1
+EDGE [34].OUT -> [35].In1
+EDGE [29].OUT -> [2147483647].In1
+EDGE [30].OUT -> [2147483647].In2
+EDGE [2147483647].Out1 -> [2147483648].In1
+EDGE [31].OUT -> [2147483648].In2
+EDGE [2147483648].Out1 -> [2147483649].In1
+EDGE [33].Out1 -> [2147483649].In2
+EDGE [2147483649].Out1 -> [36].In1
+EDGE [35].Out1 -> [36].In2
+EDGE [40].OUT -> [41].In1
+EDGE [38].OUT -> [2147483650].In1
+EDGE [39].OUT -> [2147483650].In2
+EDGE [2147483650].Out1 -> [42].In1
+EDGE [41].Out1 -> [42].In2
+EDGE [42].Out1 -> [43].In1
+EDGE [37].OUT -> [44].In1
+EDGE [43].Out1 -> [44].In2
+EDGE [36].Out1 -> [45].SET
+EDGE [44].Out1 -> [45].RESET1
+EDGE [45].Q1 -> [46].IN
+
+=== Network 7: RS instance RS_Main ===
+NODE [48] inVariable TON_Pre_Q
+NODE [49] inVariable WashPermit
+NODE [50] inVariable WaterOK
+NODE [51] inVariable FaultLatched
+NODE [52] NOT exec_order=19
+NODE [2147483651] AND exec_order=20
+NODE [2147483652] AND exec_order=21
+NODE [53] AND exec_order=22
+NODE [54] inVariable TON_Main_Q
+NODE [55] inVariable WashPermit
+NODE [56] inVariable WaterOK
+NODE [57] inVariable FaultLatched
+NODE [58] NOT exec_order=23
+NODE [2147483653] AND exec_order=24
+NODE [59] AND exec_order=25
+NODE [60] NOT exec_order=26
+NODE [61] OR exec_order=27
+NODE [62] Standard.RS instance=RS_Main exec_order=28
+NODE [63] coil MainStage
+EDGE [51].OUT -> [52].In1
+EDGE [48].OUT -> [2147483651].In1
+EDGE [49].OUT -> [2147483651].In2
+EDGE [2147483651].Out1 -> [2147483652].In1
+EDGE [50].OUT -> [2147483652].In2
+EDGE [2147483652].Out1 -> [53].In1
+EDGE [52].Out1 -> [53].In2
+EDGE [57].OUT -> [58].In1
+EDGE [55].OUT -> [2147483653].In1
+EDGE [56].OUT -> [2147483653].In2
+EDGE [2147483653].Out1 -> [59].In1
+EDGE [58].Out1 -> [59].In2
+EDGE [59].Out1 -> [60].In1
+EDGE [54].OUT -> [61].In1
+EDGE [60].Out1 -> [61].In2
+EDGE [53].Out1 -> [62].SET
+EDGE [61].Out1 -> [62].RESET1
+EDGE [62].Q1 -> [63].IN
+
+=== Network 8: RS instance RS_Final ===
+NODE [65] inVariable TON_Main_Q
+NODE [66] inVariable WashPermit
+NODE [67] inVariable WaterOK
+NODE [68] inVariable FaultLatched
+NODE [69] NOT exec_order=29
+NODE [2147483654] AND exec_order=30
+NODE [2147483655] AND exec_order=31
+NODE [70] AND exec_order=32
+NODE [71] inVariable TON_Final_Q
+NODE [72] inVariable WashPermit
+NODE [73] inVariable WaterOK
+NODE [74] inVariable FaultLatched
+NODE [75] NOT exec_order=33
+NODE [2147483656] AND exec_order=34
+NODE [76] AND exec_order=35
+NODE [77] NOT exec_order=36
+NODE [78] OR exec_order=37
+NODE [79] Standard.RS instance=RS_Final exec_order=38
+NODE [80] coil FinalStage
+EDGE [68].OUT -> [69].In1
+EDGE [65].OUT -> [2147483654].In1
+EDGE [66].OUT -> [2147483654].In2
+EDGE [2147483654].Out1 -> [2147483655].In1
+EDGE [67].OUT -> [2147483655].In2
+EDGE [2147483655].Out1 -> [70].In1
+EDGE [69].Out1 -> [70].In2
+EDGE [74].OUT -> [75].In1
+EDGE [72].OUT -> [2147483656].In1
+EDGE [73].OUT -> [2147483656].In2
+EDGE [2147483656].Out1 -> [76].In1
+EDGE [75].Out1 -> [76].In2
+EDGE [76].Out1 -> [77].In1
+EDGE [71].OUT -> [78].In1
+EDGE [77].Out1 -> [78].In2
+EDGE [70].Out1 -> [79].SET
+EDGE [78].Out1 -> [79].RESET1
+EDGE [79].Q1 -> [80].IN
+
+=== Network 9: CyclePulse ===
+NODE [82] contact TON_Final_Q
+NODE [83] contact WashPermit
+NODE [84] contact WaterOK
+NODE [85] contact NOT FaultLatched
+NODE [86] coil CyclePulse
+EDGE [0].OUT -> [82].IN
+EDGE [82].OUT -> [83].IN
+EDGE [83].OUT -> [84].IN
+EDGE [84].OUT -> [85].IN
+EDGE [85].OUT -> [86].IN
+
+=== Network 10: CTU instance CTU_Cycle ===
+NODE [88] inVariable CyclePulse
+NODE [89] inVariable Reset
+NODE [90] inVariable BatchTarget
+NODE [91] Standard.CTU instance=CTU_Cycle exec_order=39
+NODE [2147483657] inVariable CTU_Cycle.CV
+NODE [92] outVariable CompletedCycles
+NODE [93] coil CTU_Cycle_Q
+EDGE [88].OUT -> [91].CU
+EDGE [89].OUT -> [91].RESET
+EDGE [90].OUT -> [91].PV
+EDGE [2147483657].OUT -> [92].IN
+EDGE [91].Q -> [93].IN
+
+=== Network 11: RS instance RS_Batch ===
+NODE [95] inVariable CTU_Cycle_Q
+NODE [96] inVariable Reset
+NODE [97] Standard.RS instance=RS_Batch exec_order=40
+NODE [98] coil BatchDone
+EDGE [95].OUT -> [97].SET
+EDGE [96].OUT -> [97].RESET1
+EDGE [97].Q1 -> [98].IN
+
+=== Network 12: PreRinseValve ===
+NODE [100] contact PreStage
+NODE [101] contact WashPermit
+NODE [102] contact WaterOK
+NODE [103] contact NOT FaultLatched
+NODE [104] coil PreRinseValve
+EDGE [0].OUT -> [100].IN
+EDGE [100].OUT -> [101].IN
+EDGE [101].OUT -> [102].IN
+EDGE [102].OUT -> [103].IN
+EDGE [103].OUT -> [104].IN
+
+=== Network 13: MainWashValve ===
+NODE [106] contact MainStage
+NODE [107] contact WashPermit
+NODE [108] contact WaterOK
+NODE [109] contact NOT FaultLatched
+NODE [110] coil MainWashValve
+EDGE [0].OUT -> [106].IN
+EDGE [106].OUT -> [107].IN
+EDGE [107].OUT -> [108].IN
+EDGE [108].OUT -> [109].IN
+EDGE [109].OUT -> [110].IN
+
+=== Network 14: FinalRinseValve ===
+NODE [112] contact FinalStage
+NODE [113] contact WashPermit
+NODE [114] contact WaterOK
+NODE [115] contact NOT FaultLatched
+NODE [116] coil FinalRinseValve
+EDGE [0].OUT -> [112].IN
+EDGE [112].OUT -> [113].IN
+EDGE [113].OUT -> [114].IN
+EDGE [114].OUT -> [115].IN
+EDGE [115].OUT -> [116].IN
+

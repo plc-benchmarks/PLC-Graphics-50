@@ -1,0 +1,11 @@
+inputVars:
+  SensorA : BOOL
+  SensorB : BOOL
+  SensorC : BOOL
+  RunDemand : BOOL
+  InstrumentOK : BOOL
+outputVars:
+  Vote2of3 : BOOL
+  MachinePermit : BOOL
+  VoteRejected : BOOL
+localVars:

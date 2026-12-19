@@ -1,0 +1,16 @@
+inputVars:
+  MaintenanceRequest : BOOL
+  MaintenanceKey : BOOL
+  AutoRequest : BOOL
+  ManualRequest : BOOL
+  MaterialLevel : REAL
+  LevelMin : REAL := 10
+  LevelMax : REAL := 100
+  DriveHealthy : BOOL
+outputVars:
+  MaintenanceFeed : BOOL
+  AutoFeed : BOOL
+  ManualFeed : BOOL
+  RequestConflict : BOOL
+  RequestRejected : BOOL
+localVars:

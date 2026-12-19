@@ -1,0 +1,43 @@
+Initial inspection reveals a PLC program named LD_HARD_013 with 39 networks. Network 1, labeled "GlobalTrip," features an OR condition involving bus voltage and individual string voltage/current values. The logic appears to trigger a trip based on either a global bus voltage threshold or a combination of string-specific voltage and current values when specific validation flags are set.
+
+
+Network 1 triggers a global trip condition based on either a bus voltage threshold or a combination of string voltage/current exceeding limits. The string logic involves paired validations: if any two valid strings surpass their respective trip conditions (voltage or current), the trip activates. This pair-wise triggering is then OR'd with the bus voltage trip.
+
+Networks 2-29 appear to handle mask generation and string selection optimization. These masks seem to define string combinations for specific string faults, each represented by a bitmask value.
+
+
+Mask definitions are derived, revealing specific string combinations within bitmasks 5, 6, and 7. Network 2 (ChooseMask1) examines String 1, evaluating if it's within operating parameters, not tripped, and better than a default mask based on power output and a counter; the network determines if the power is greater than zero, if the power is zero, and a counter comparison. Networks 3, 4, and 5 update best power, count, and mask based on the `ChooseMask1` selection. Network 6 repeats this validation process for String 2 (ChooseMask2).
+
+
+String validation logic uses power output, string count, and bitmask values to optimize string selection. Network 6 appears to compare `BestMask1` with a constant value; the tie-breaking rules suggest a logic for choosing between strings based on power and count, with bitmask acting as a final tie-breaker. The code structure for Network 6 involves comparing the current string's power against the "best" power and utilizing "count" values for tie-breaking. Further investigation is needed to clarify the precise comparison logic involving `BestCount1` in the tie-breaking criteria.
+
+
+Networks 7-9 update best power, count, and mask based on the selection from Network 6, applying similar logic. Networks 10-29 evaluate multiple string combinations (candidates), each containing various strings, calculating total power and comparing against prior "best" values, updating best power and mask accordingly. Networks 30-33 select the final best power and mask, only if global trip and permit conditions are met.
+
+
+String enabling logic (Networks 35-36) uses bitwise AND operations with `SelectedMask` to determine which strings are active. Network 38 (`CapacityLimited`) detects if healthy strings were excluded due to optimization, involving conditions on voltage, current, and enabling status.
+
+Network 39 calculates a severity level with SEL blocks. It evaluates individual string health and overcurrent/overvoltage conditions, combining these states to produce a severity output.
+
+
+The severity calculation hinges on a nested SEL block structure. The rightmost SEL determines final `Severity`, setting it to 3 if `GlobalTrip` is true. Otherwise, the middle SEL, with an input from the OR of trip/invalid string states, sets severity to 2. The first SEL block uses `CapacityLimited`, setting severity to 1 if true; otherwise, it's 0.
+
+Network 39's condition feeding into the middle SEL block's IN1=2 input accurately reflects the intended logic: a tripped OR invalid string condition will set severity to 2, as initially suspected.
+
+
+The severity calculation prioritizes conditions: GlobalTrip yields Severity 3, tripped/invalid strings yield Severity 2, and CapacityLimited triggers Severity 1. Otherwise, severity defaults to 0.
+
+Candidate mask selection prioritizes power output and string count. A tie-breaker favors higher string count. Further investigation is needed to confirm the logic for mask prioritization in case of ties.
+
+Network 6's logic utilizes the "LT" block and a `WORD_TO_DINT` conversion on `BestMask1` for tie-breaking, but the comparison order needs clarification to determine the tie-break direction.
+
+
+Candidate selection logic leverages power output and string count, with `WORD_TO_DINT` and "less than" operations determining tie-breaking. A candidate is selected if its mask value is greater than the current "best" mask, indicating a preference for higher mask numbers (or later candidate masks) in the event of equal power and count. This is seen in Networks 6, 2, and 10 where the less-than comparison selects the candidate mask number. The lower the mask number, the earlier it is chosen. The masks are assigned to an increasing bit pattern.
+
+
+GlobalTrip activates if either bus voltage exceeds a threshold or any two valid strings simultaneously surpass voltage/current trip limits. The program then evaluates all seven combinations of three strings using bitmasks, for eligible combinations. For eligibility, global permit must be true, global trip must be false, all strings in a given combination must be valid and within operational limits, and the combined power of selected strings must not exceed ExportLimitW.
+
+A candidate combination replaces the previous selection if its total power is greater, or if it connects more strings with equal power, with mask value as the tie-breaker. SelectedMask and SelectedPowerW reflect the optimal combination when global permit is true and global trip is false; otherwise, they are zero.
+
+
+This program evaluates and selects the optimal subset among three electrical generation strings subject to operational boundaries and an export limit. A global trip flag is asserted if the bus voltage exceeds its trip threshold or if any pair of valid strings concurrently exceeds individual voltage or current trip thresholds. The logic sequentially tests all seven non-empty combinations of strings (represented as bitmasks 1 through 7 for strings 1, 2, and 3), considering a combination viable only when global permit is active, global trip is inactive, each included string is marked valid and operates within its minimum/maximum voltage and maximum current limits without exceeding individual trip levels, and the total calculated power across the subset does not exceed the export power limit. Among viable candidates, the selection algorithm chooses the mask with the highest aggregate power, resolving power ties by prioritizing higher active string counts and subsequent ties by selecting the higher mask value. Provided global permit remains active and global trip is clear, the chosen combination sets the selected mask and power; otherwise, both are forced to zero. The selected mask directly commands individual string enables through bitwise testing, while an isolated mask reflects the bitwise complement of the enabled strings up to mask seven. A capacity limited flag is set whenever any valid, healthy string operating within acceptable voltage and current ranges is left disabled. Finally, an operational severity level is assigned hierarchically to three if a global trip occurs, two if any string is invalid or exceeds its trip thresholds, one if capacity limitation is active, and zero under normal unimpeded operation.

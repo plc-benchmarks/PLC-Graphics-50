@@ -1,0 +1,27 @@
+inputVars:
+  Pressure : REAL
+  Temperature : REAL
+  Flow : REAL
+  PValid : BOOL
+  TValid : BOOL
+  FValid : BOOL
+  PMin : REAL
+  PMax : REAL
+  TMax : REAL
+  FMin : REAL
+outputVars:
+  AlarmWord : WORD
+  AlarmGrade : DINT
+  TripRequest : BOOL
+  ServiceRequired : BOOL
+  EncodedPressureHigh : BOOL
+  EncodedCompoundAlarm : BOOL
+  AlarmB0 : BOOL
+  AlarmB1 : BOOL
+  AlarmB2 : BOOL
+  AlarmB3 : BOOL
+  AlarmB4 : BOOL
+  AlarmB5 : BOOL
+  AlarmB6 : BOOL
+  AlarmB7 : BOOL
+localVars:

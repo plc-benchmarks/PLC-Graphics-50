@@ -1,0 +1,350 @@
+POU FBD_HARD_005
+LANGUAGE FBD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  PickRequest : BOOL
+  LowerPosFb : BOOL
+  GripperClosedFb : BOOL
+  UpperPosFb : BOOL
+  GripperOpenFb : BOOL
+  Reset : BOOL
+  HomePosFb : BOOL
+  EmergencyStop : BOOL
+  StageTimeout : TIME := T#4s
+outputVars:
+  LowerCmd : BOOL
+  GripCmd : BOOL
+  LiftCmd : BOOL
+  ReleaseCmd : BOOL
+  PickDonePulse : BOOL
+  FaultLatched : BOOL
+  StageLower : BOOL
+  StageGrip : BOOL
+  StageLift : BOOL
+  StageRelease : BOOL
+localVars:
+  R_Pick : derived:Standard.R_TRIG
+  R_Pick_Q : BOOL
+  GoGrip : BOOL
+  GoLift : BOOL
+  GoRelease : BOOL
+  PickCompleteEvent : BOOL
+  RS_Lower : derived:Standard.RS
+  RS_Grip : derived:Standard.RS
+  RS_Lift : derived:Standard.RS
+  RS_Release : derived:Standard.RS
+  TON_Stage : derived:Standard.TON
+  TON_Stage_Q : BOOL
+  RS_Fault : derived:Standard.RS
+
+=== Network 1: R_TRIG instance R_Pick ===
+NODE [2] inVariable PickRequest
+NODE [3] Standard.R_TRIG instance=R_Pick exec_order=0
+NODE [4] outVariable R_Pick_Q
+EDGE [2].OUT -> [3].CLK
+EDGE [3].Q -> [4].IN
+
+=== Network 2: GoGrip ===
+NODE [6] inVariable LowerPosFb
+NODE [7] inVariable StageLower
+NODE [8] inVariable EmergencyStop
+NODE [9] NOT exec_order=1
+NODE [10] inVariable FaultLatched
+NODE [11] NOT exec_order=2
+NODE [140] AND exec_order=3
+NODE [141] AND exec_order=4
+NODE [12] AND exec_order=5
+NODE [13] outVariable GoGrip
+EDGE [8].OUT -> [9].In1
+EDGE [10].OUT -> [11].In1
+EDGE [6].OUT -> [140].In1
+EDGE [7].OUT -> [140].In2
+EDGE [140].Out1 -> [141].In1
+EDGE [9].Out1 -> [141].In2
+EDGE [141].Out1 -> [12].In1
+EDGE [11].Out1 -> [12].In2
+EDGE [12].Out1 -> [13].IN
+
+=== Network 3: GoLift ===
+NODE [15] inVariable GripperClosedFb
+NODE [16] inVariable StageGrip
+NODE [17] inVariable EmergencyStop
+NODE [18] NOT exec_order=6
+NODE [19] inVariable FaultLatched
+NODE [20] NOT exec_order=7
+NODE [142] AND exec_order=8
+NODE [143] AND exec_order=9
+NODE [21] AND exec_order=10
+NODE [22] outVariable GoLift
+EDGE [17].OUT -> [18].In1
+EDGE [19].OUT -> [20].In1
+EDGE [15].OUT -> [142].In1
+EDGE [16].OUT -> [142].In2
+EDGE [142].Out1 -> [143].In1
+EDGE [18].Out1 -> [143].In2
+EDGE [143].Out1 -> [21].In1
+EDGE [20].Out1 -> [21].In2
+EDGE [21].Out1 -> [22].IN
+
+=== Network 4: GoRelease ===
+NODE [24] inVariable UpperPosFb
+NODE [25] inVariable StageLift
+NODE [26] inVariable EmergencyStop
+NODE [27] NOT exec_order=11
+NODE [28] inVariable FaultLatched
+NODE [29] NOT exec_order=12
+NODE [144] AND exec_order=13
+NODE [145] AND exec_order=14
+NODE [30] AND exec_order=15
+NODE [31] outVariable GoRelease
+EDGE [26].OUT -> [27].In1
+EDGE [28].OUT -> [29].In1
+EDGE [24].OUT -> [144].In1
+EDGE [25].OUT -> [144].In2
+EDGE [144].Out1 -> [145].In1
+EDGE [27].Out1 -> [145].In2
+EDGE [145].Out1 -> [30].In1
+EDGE [29].Out1 -> [30].In2
+EDGE [30].Out1 -> [31].IN
+
+=== Network 5: PickCompleteEvent ===
+NODE [33] inVariable StageRelease
+NODE [34] inVariable GripperOpenFb
+NODE [35] inVariable EmergencyStop
+NODE [36] NOT exec_order=16
+NODE [37] inVariable FaultLatched
+NODE [38] NOT exec_order=17
+NODE [146] AND exec_order=18
+NODE [147] AND exec_order=19
+NODE [39] AND exec_order=20
+NODE [40] outVariable PickCompleteEvent
+EDGE [35].OUT -> [36].In1
+EDGE [37].OUT -> [38].In1
+EDGE [33].OUT -> [146].In1
+EDGE [34].OUT -> [146].In2
+EDGE [146].Out1 -> [147].In1
+EDGE [36].Out1 -> [147].In2
+EDGE [147].Out1 -> [39].In1
+EDGE [38].Out1 -> [39].In2
+EDGE [39].Out1 -> [40].IN
+
+=== Network 6: RS instance RS_Lower ===
+NODE [42] inVariable R_Pick_Q
+NODE [43] inVariable HomePosFb
+NODE [44] inVariable StageLower
+NODE [45] inVariable StageGrip
+NODE [46] inVariable StageLift
+NODE [47] inVariable StageRelease
+NODE [148] OR exec_order=21
+NODE [149] OR exec_order=22
+NODE [48] OR exec_order=23
+NODE [49] NOT exec_order=24
+NODE [50] inVariable EmergencyStop
+NODE [51] NOT exec_order=25
+NODE [52] inVariable FaultLatched
+NODE [53] NOT exec_order=26
+NODE [150] AND exec_order=27
+NODE [151] AND exec_order=28
+NODE [152] AND exec_order=29
+NODE [54] AND exec_order=30
+NODE [55] inVariable LowerPosFb
+NODE [56] inVariable EmergencyStop
+NODE [57] inVariable FaultLatched
+NODE [153] OR exec_order=31
+NODE [58] OR exec_order=32
+NODE [59] Standard.RS instance=RS_Lower exec_order=33
+NODE [60] outVariable StageLower
+EDGE [44].OUT -> [148].In1
+EDGE [45].OUT -> [148].In2
+EDGE [148].Out1 -> [149].In1
+EDGE [46].OUT -> [149].In2
+EDGE [149].Out1 -> [48].In1
+EDGE [47].OUT -> [48].In2
+EDGE [48].Out1 -> [49].In1
+EDGE [50].OUT -> [51].In1
+EDGE [52].OUT -> [53].In1
+EDGE [42].OUT -> [150].In1
+EDGE [43].OUT -> [150].In2
+EDGE [150].Out1 -> [151].In1
+EDGE [49].Out1 -> [151].In2
+EDGE [151].Out1 -> [152].In1
+EDGE [51].Out1 -> [152].In2
+EDGE [152].Out1 -> [54].In1
+EDGE [53].Out1 -> [54].In2
+EDGE [55].OUT -> [153].In1
+EDGE [56].OUT -> [153].In2
+EDGE [153].Out1 -> [58].In1
+EDGE [57].OUT -> [58].In2
+EDGE [54].Out1 -> [59].SET
+EDGE [58].Out1 -> [59].RESET1
+EDGE [59].Q1 -> [60].IN
+
+=== Network 7: RS instance RS_Grip ===
+NODE [62] inVariable GoGrip
+NODE [63] inVariable GripperClosedFb
+NODE [64] inVariable EmergencyStop
+NODE [65] inVariable FaultLatched
+NODE [154] OR exec_order=34
+NODE [66] OR exec_order=35
+NODE [67] Standard.RS instance=RS_Grip exec_order=36
+NODE [68] outVariable StageGrip
+EDGE [63].OUT -> [154].In1
+EDGE [64].OUT -> [154].In2
+EDGE [154].Out1 -> [66].In1
+EDGE [65].OUT -> [66].In2
+EDGE [62].OUT -> [67].SET
+EDGE [66].Out1 -> [67].RESET1
+EDGE [67].Q1 -> [68].IN
+
+=== Network 8: RS instance RS_Lift ===
+NODE [70] inVariable GoLift
+NODE [71] inVariable UpperPosFb
+NODE [72] inVariable EmergencyStop
+NODE [73] inVariable FaultLatched
+NODE [155] OR exec_order=37
+NODE [74] OR exec_order=38
+NODE [75] Standard.RS instance=RS_Lift exec_order=39
+NODE [76] outVariable StageLift
+EDGE [71].OUT -> [155].In1
+EDGE [72].OUT -> [155].In2
+EDGE [155].Out1 -> [74].In1
+EDGE [73].OUT -> [74].In2
+EDGE [70].OUT -> [75].SET
+EDGE [74].Out1 -> [75].RESET1
+EDGE [75].Q1 -> [76].IN
+
+=== Network 9: RS instance RS_Release ===
+NODE [78] inVariable GoRelease
+NODE [79] inVariable GripperOpenFb
+NODE [80] inVariable EmergencyStop
+NODE [81] inVariable FaultLatched
+NODE [156] OR exec_order=40
+NODE [82] OR exec_order=41
+NODE [83] Standard.RS instance=RS_Release exec_order=42
+NODE [84] outVariable StageRelease
+EDGE [79].OUT -> [156].In1
+EDGE [80].OUT -> [156].In2
+EDGE [156].Out1 -> [82].In1
+EDGE [81].OUT -> [82].In2
+EDGE [78].OUT -> [83].SET
+EDGE [82].Out1 -> [83].RESET1
+EDGE [83].Q1 -> [84].IN
+
+=== Network 10: TON instance TON_Stage ===
+NODE [86] inVariable StageLower
+NODE [87] inVariable StageGrip
+NODE [88] inVariable StageLift
+NODE [89] inVariable StageRelease
+NODE [157] OR exec_order=43
+NODE [158] OR exec_order=44
+NODE [90] OR exec_order=45
+NODE [91] inVariable StageTimeout
+NODE [92] Standard.TON instance=TON_Stage exec_order=46
+NODE [93] outVariable TON_Stage_Q
+EDGE [86].OUT -> [157].In1
+EDGE [87].OUT -> [157].In2
+EDGE [157].Out1 -> [158].In1
+EDGE [88].OUT -> [158].In2
+EDGE [158].Out1 -> [90].In1
+EDGE [89].OUT -> [90].In2
+EDGE [90].Out1 -> [92].IN
+EDGE [91].OUT -> [92].PT
+EDGE [92].Q -> [93].IN
+
+=== Network 11: RS instance RS_Fault ===
+NODE [95] inVariable EmergencyStop
+NODE [96] inVariable TON_Stage_Q
+NODE [97] OR exec_order=47
+NODE [98] inVariable Reset
+NODE [99] inVariable HomePosFb
+NODE [100] inVariable EmergencyStop
+NODE [101] NOT exec_order=48
+NODE [159] AND exec_order=49
+NODE [102] AND exec_order=50
+NODE [103] Standard.RS instance=RS_Fault exec_order=51
+NODE [104] outVariable FaultLatched
+EDGE [95].OUT -> [97].In1
+EDGE [96].OUT -> [97].In2
+EDGE [100].OUT -> [101].In1
+EDGE [98].OUT -> [159].In1
+EDGE [99].OUT -> [159].In2
+EDGE [159].Out1 -> [102].In1
+EDGE [101].Out1 -> [102].In2
+EDGE [97].Out1 -> [103].SET
+EDGE [102].Out1 -> [103].RESET1
+EDGE [103].Q1 -> [104].IN
+
+=== Network 12: LowerCmd ===
+NODE [106] inVariable StageLower
+NODE [107] inVariable EmergencyStop
+NODE [108] NOT exec_order=52
+NODE [109] inVariable FaultLatched
+NODE [110] NOT exec_order=53
+NODE [160] AND exec_order=54
+NODE [111] AND exec_order=55
+NODE [112] outVariable LowerCmd
+EDGE [107].OUT -> [108].In1
+EDGE [109].OUT -> [110].In1
+EDGE [106].OUT -> [160].In1
+EDGE [108].Out1 -> [160].In2
+EDGE [160].Out1 -> [111].In1
+EDGE [110].Out1 -> [111].In2
+EDGE [111].Out1 -> [112].IN
+
+=== Network 13: GripCmd ===
+NODE [114] inVariable StageGrip
+NODE [115] inVariable EmergencyStop
+NODE [116] NOT exec_order=56
+NODE [117] inVariable FaultLatched
+NODE [118] NOT exec_order=57
+NODE [161] AND exec_order=58
+NODE [119] AND exec_order=59
+NODE [120] outVariable GripCmd
+EDGE [115].OUT -> [116].In1
+EDGE [117].OUT -> [118].In1
+EDGE [114].OUT -> [161].In1
+EDGE [116].Out1 -> [161].In2
+EDGE [161].Out1 -> [119].In1
+EDGE [118].Out1 -> [119].In2
+EDGE [119].Out1 -> [120].IN
+
+=== Network 14: LiftCmd ===
+NODE [122] inVariable StageLift
+NODE [123] inVariable EmergencyStop
+NODE [124] NOT exec_order=60
+NODE [125] inVariable FaultLatched
+NODE [126] NOT exec_order=61
+NODE [162] AND exec_order=62
+NODE [127] AND exec_order=63
+NODE [128] outVariable LiftCmd
+EDGE [123].OUT -> [124].In1
+EDGE [125].OUT -> [126].In1
+EDGE [122].OUT -> [162].In1
+EDGE [124].Out1 -> [162].In2
+EDGE [162].Out1 -> [127].In1
+EDGE [126].Out1 -> [127].In2
+EDGE [127].Out1 -> [128].IN
+
+=== Network 15: ReleaseCmd ===
+NODE [130] inVariable StageRelease
+NODE [131] inVariable EmergencyStop
+NODE [132] NOT exec_order=64
+NODE [133] inVariable FaultLatched
+NODE [134] NOT exec_order=65
+NODE [163] AND exec_order=66
+NODE [135] AND exec_order=67
+NODE [136] outVariable ReleaseCmd
+EDGE [131].OUT -> [132].In1
+EDGE [133].OUT -> [134].In1
+EDGE [130].OUT -> [163].In1
+EDGE [132].Out1 -> [163].In2
+EDGE [163].Out1 -> [135].In1
+EDGE [134].Out1 -> [135].In2
+EDGE [135].Out1 -> [136].IN
+
+=== Network 16: PickDonePulse ===
+NODE [138] inVariable PickCompleteEvent
+NODE [139] outVariable PickDonePulse
+EDGE [138].OUT -> [139].IN
+

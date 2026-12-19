@@ -1,0 +1,94 @@
+POU FBD_MED_006
+LANGUAGE FBD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  EntrySensor : BOOL
+  ExitSensor : BOOL
+  Reset : BOOL
+  Capacity : WORD := WORD#10
+outputVars:
+  Inventory : WORD
+  StoreFull : BOOL
+  StoreEmpty : BOOL
+  SimultaneousReject : BOOL
+localVars:
+  CTUD_Inventory : derived:Standard.CTUD
+  CTUD_Inventory_QU : BOOL
+  CTUD_Inventory_QD : BOOL
+
+=== Network 1: SimultaneousReject ===
+NODE [2] inVariable EntrySensor
+NODE [3] inVariable ExitSensor
+NODE [4] AND exec_order=0
+NODE [5] outVariable SimultaneousReject
+EDGE [2].OUT -> [4].In1
+EDGE [3].OUT -> [4].In2
+EDGE [4].Out1 -> [5].IN
+
+=== Network 2: CTUD instance CTUD_Inventory ===
+NODE [7] inVariable EntrySensor
+NODE [8] inVariable ExitSensor
+NODE [9] NOT exec_order=1
+NODE [10] inVariable Inventory
+NODE [11] inVariable Capacity
+NODE [12] LT exec_order=2
+NODE [38] AND exec_order=3
+NODE [13] AND exec_order=4
+NODE [14] inVariable ExitSensor
+NODE [15] inVariable EntrySensor
+NODE [16] NOT exec_order=5
+NODE [17] inVariable Inventory
+NODE [18] inVariable WORD#0
+NODE [19] GT exec_order=6
+NODE [39] AND exec_order=7
+NODE [20] AND exec_order=8
+NODE [21] inVariable Reset
+NODE [22] inVariable FALSE
+NODE [23] inVariable Capacity
+NODE [24] Standard.CTUD instance=CTUD_Inventory exec_order=9
+NODE [40] inVariable CTUD_Inventory.CV
+NODE [25] outVariable Inventory
+NODE [26] outVariable CTUD_Inventory_QU
+NODE [27] outVariable CTUD_Inventory_QD
+EDGE [8].OUT -> [9].In1
+EDGE [10].OUT -> [12].In1
+EDGE [11].OUT -> [12].In2
+EDGE [7].OUT -> [38].In1
+EDGE [9].Out1 -> [38].In2
+EDGE [38].Out1 -> [13].In1
+EDGE [12].Out1 -> [13].In2
+EDGE [15].OUT -> [16].In1
+EDGE [17].OUT -> [19].In1
+EDGE [18].OUT -> [19].In2
+EDGE [14].OUT -> [39].In1
+EDGE [16].Out1 -> [39].In2
+EDGE [39].Out1 -> [20].In1
+EDGE [19].Out1 -> [20].In2
+EDGE [13].Out1 -> [24].CU
+EDGE [20].Out1 -> [24].CD
+EDGE [21].OUT -> [24].RESET
+EDGE [22].OUT -> [24].LOAD
+EDGE [23].OUT -> [24].PV
+EDGE [40].OUT -> [25].IN
+EDGE [24].QU -> [26].IN
+EDGE [24].QD -> [27].IN
+
+=== Network 3: StoreFull ===
+NODE [29] inVariable Inventory
+NODE [30] inVariable Capacity
+NODE [31] GE exec_order=10
+NODE [32] outVariable StoreFull
+EDGE [29].OUT -> [31].In1
+EDGE [30].OUT -> [31].In2
+EDGE [31].Out1 -> [32].IN
+
+=== Network 4: StoreEmpty ===
+NODE [34] inVariable Inventory
+NODE [35] inVariable WORD#0
+NODE [36] EQ exec_order=11
+NODE [37] outVariable StoreEmpty
+EDGE [34].OUT -> [36].In1
+EDGE [35].OUT -> [36].In2
+EDGE [36].Out1 -> [37].IN
+

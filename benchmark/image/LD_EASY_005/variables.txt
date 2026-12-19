@@ -1,0 +1,10 @@
+inputVars:
+  ServiceButton : BOOL
+  StopService : BOOL
+  ResetRequest : BOOL
+  SafePermit : BOOL
+outputVars:
+  ServiceRequestHeld : BOOL
+  ServiceAllowed : BOOL
+localVars:
+  RS_ServiceRequest : derived:Standard.RS

@@ -1,0 +1,10 @@
+inputVars:
+  StartRequest : BOOL
+  SafetyPermit : BOOL
+  StartDelay : TIME := T#2s
+outputVars:
+  ConveyorRun : BOOL
+  StartQualified : BOOL
+localVars:
+  TON_Start : derived:Standard.TON
+  TON_Start_Q : BOOL

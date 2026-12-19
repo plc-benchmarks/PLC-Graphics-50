@@ -1,0 +1,225 @@
+POU LD_HARD_011
+LANGUAGE LD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  Entry1 : BOOL
+  Entry2 : BOOL
+  Entry3 : BOOL
+  Exit1 : BOOL
+  Exit2 : BOOL
+  Exit3 : BOOL
+  DriveReady1 : BOOL
+  DriveReady2 : BOOL
+  DriveReady3 : BOOL
+  ResetFault : BOOL
+  JamTimeout : TIME := T#4s
+outputVars:
+  Occupied1 : BOOL
+  DriveCmd1 : BOOL
+  Occupied2 : BOOL
+  DriveCmd2 : BOOL
+  Occupied3 : BOOL
+  DriveCmd3 : BOOL
+  JamFault : BOOL
+  TransferAllowed : BOOL
+localVars:
+  R_Entry1 : derived:Standard.R_TRIG
+  R_Entry1_Q : BOOL
+  R_Exit1 : derived:Standard.R_TRIG
+  R_Exit1_Q : BOOL
+  RS_Occupied1 : derived:Standard.RS
+  R_Entry2 : derived:Standard.R_TRIG
+  R_Entry2_Q : BOOL
+  R_Exit2 : derived:Standard.R_TRIG
+  R_Exit2_Q : BOOL
+  RS_Occupied2 : derived:Standard.RS
+  R_Entry3 : derived:Standard.R_TRIG
+  R_Entry3_Q : BOOL
+  R_Exit3 : derived:Standard.R_TRIG
+  R_Exit3_Q : BOOL
+  RS_Occupied3 : derived:Standard.RS
+  TON_Jam2 : derived:Standard.TON
+  TON_Jam2_Q : BOOL
+  TON_Jam1 : derived:Standard.TON
+  TON_Jam1_Q : BOOL
+  RS_JamFault : derived:Standard.RS
+
+=== Network 1: R_TRIG instance R_Entry1 ===
+NODE [2] inVariable Entry1
+NODE [3] Standard.R_TRIG instance=R_Entry1 exec_order=0
+NODE [4] coil R_Entry1_Q
+EDGE [2].OUT -> [3].CLK
+EDGE [3].Q -> [4].IN
+
+=== Network 2: R_TRIG instance R_Exit1 ===
+NODE [6] inVariable Exit1
+NODE [7] Standard.R_TRIG instance=R_Exit1 exec_order=1
+NODE [8] coil R_Exit1_Q
+EDGE [6].OUT -> [7].CLK
+EDGE [7].Q -> [8].IN
+
+=== Network 3: RS instance RS_Occupied1 ===
+NODE [10] inVariable R_Entry1_Q
+NODE [11] inVariable R_Exit1_Q
+NODE [12] Standard.RS instance=RS_Occupied1 exec_order=2
+NODE [13] coil Occupied1
+EDGE [10].OUT -> [12].SET
+EDGE [11].OUT -> [12].RESET1
+EDGE [12].Q1 -> [13].IN
+
+=== Network 4: R_TRIG instance R_Entry2 ===
+NODE [15] inVariable Entry2
+NODE [16] Standard.R_TRIG instance=R_Entry2 exec_order=3
+NODE [17] coil R_Entry2_Q
+EDGE [15].OUT -> [16].CLK
+EDGE [16].Q -> [17].IN
+
+=== Network 5: R_TRIG instance R_Exit2 ===
+NODE [19] inVariable Exit2
+NODE [20] Standard.R_TRIG instance=R_Exit2 exec_order=4
+NODE [21] coil R_Exit2_Q
+EDGE [19].OUT -> [20].CLK
+EDGE [20].Q -> [21].IN
+
+=== Network 6: RS instance RS_Occupied2 ===
+NODE [23] inVariable R_Entry2_Q
+NODE [24] inVariable R_Exit2_Q
+NODE [25] Standard.RS instance=RS_Occupied2 exec_order=5
+NODE [26] coil Occupied2
+EDGE [23].OUT -> [25].SET
+EDGE [24].OUT -> [25].RESET1
+EDGE [25].Q1 -> [26].IN
+
+=== Network 7: R_TRIG instance R_Entry3 ===
+NODE [28] inVariable Entry3
+NODE [29] Standard.R_TRIG instance=R_Entry3 exec_order=6
+NODE [30] coil R_Entry3_Q
+EDGE [28].OUT -> [29].CLK
+EDGE [29].Q -> [30].IN
+
+=== Network 8: R_TRIG instance R_Exit3 ===
+NODE [32] inVariable Exit3
+NODE [33] Standard.R_TRIG instance=R_Exit3 exec_order=7
+NODE [34] coil R_Exit3_Q
+EDGE [32].OUT -> [33].CLK
+EDGE [33].Q -> [34].IN
+
+=== Network 9: RS instance RS_Occupied3 ===
+NODE [36] inVariable R_Entry3_Q
+NODE [37] inVariable R_Exit3_Q
+NODE [38] Standard.RS instance=RS_Occupied3 exec_order=8
+NODE [39] coil Occupied3
+EDGE [36].OUT -> [38].SET
+EDGE [37].OUT -> [38].RESET1
+EDGE [38].Q1 -> [39].IN
+
+=== Network 10: DriveCmd3 ===
+NODE [41] contact Occupied3
+NODE [42] contact DriveReady3
+NODE [43] contact NOT JamFault
+NODE [44] coil DriveCmd3
+EDGE [0].OUT -> [41].IN
+EDGE [41].OUT -> [42].IN
+EDGE [42].OUT -> [43].IN
+EDGE [43].OUT -> [44].IN
+
+=== Network 11: DriveCmd2 ===
+NODE [46] contact Occupied2
+NODE [47] contact NOT Occupied3
+NODE [48] contact DriveReady2
+NODE [49] contact DriveReady3
+NODE [50] contact NOT JamFault
+NODE [51] coil DriveCmd2
+EDGE [0].OUT -> [46].IN
+EDGE [46].OUT -> [47].IN
+EDGE [47].OUT -> [48].IN
+EDGE [48].OUT -> [49].IN
+EDGE [49].OUT -> [50].IN
+EDGE [50].OUT -> [51].IN
+
+=== Network 12: DriveCmd1 ===
+NODE [53] contact Occupied1
+NODE [54] contact NOT Occupied2
+NODE [55] contact DriveReady1
+NODE [56] contact DriveReady2
+NODE [57] contact NOT JamFault
+NODE [58] coil DriveCmd1
+EDGE [0].OUT -> [53].IN
+EDGE [53].OUT -> [54].IN
+EDGE [54].OUT -> [55].IN
+EDGE [55].OUT -> [56].IN
+EDGE [56].OUT -> [57].IN
+EDGE [57].OUT -> [58].IN
+
+=== Network 13: TON instance TON_Jam2 ===
+NODE [60] inVariable DriveCmd2
+NODE [61] inVariable Occupied2
+NODE [62] AND exec_order=9
+NODE [63] inVariable JamTimeout
+NODE [64] Standard.TON instance=TON_Jam2 exec_order=10
+NODE [65] coil TON_Jam2_Q
+EDGE [60].OUT -> [62].In1
+EDGE [61].OUT -> [62].In2
+EDGE [62].Out1 -> [64].IN
+EDGE [63].OUT -> [64].PT
+EDGE [64].Q -> [65].IN
+
+=== Network 14: TON instance TON_Jam1 ===
+NODE [67] inVariable DriveCmd1
+NODE [68] inVariable Occupied1
+NODE [69] AND exec_order=11
+NODE [70] inVariable JamTimeout
+NODE [71] Standard.TON instance=TON_Jam1 exec_order=12
+NODE [72] coil TON_Jam1_Q
+EDGE [67].OUT -> [69].In1
+EDGE [68].OUT -> [69].In2
+EDGE [69].Out1 -> [71].IN
+EDGE [70].OUT -> [71].PT
+EDGE [71].Q -> [72].IN
+
+=== Network 15: RS instance RS_JamFault ===
+NODE [74] inVariable TON_Jam1_Q
+NODE [75] inVariable TON_Jam2_Q
+NODE [76] OR exec_order=13
+NODE [77] inVariable ResetFault
+NODE [78] inVariable Occupied1
+NODE [79] inVariable Occupied2
+NODE [80] inVariable Occupied3
+NODE [2147483647] OR exec_order=14
+NODE [81] OR exec_order=15
+NODE [82] NOT exec_order=16
+NODE [83] AND exec_order=17
+NODE [84] Standard.RS instance=RS_JamFault exec_order=18
+NODE [85] coil JamFault
+EDGE [74].OUT -> [76].In1
+EDGE [75].OUT -> [76].In2
+EDGE [78].OUT -> [2147483647].In1
+EDGE [79].OUT -> [2147483647].In2
+EDGE [2147483647].Out1 -> [81].In1
+EDGE [80].OUT -> [81].In2
+EDGE [81].Out1 -> [82].In1
+EDGE [77].OUT -> [83].In1
+EDGE [82].Out1 -> [83].In2
+EDGE [76].Out1 -> [84].SET
+EDGE [83].Out1 -> [84].RESET1
+EDGE [84].Q1 -> [85].IN
+
+=== Network 16: TransferAllowed ===
+NODE [87] contact NOT JamFault
+NODE [88] contact DriveCmd1
+NODE [89] contact NOT JamFault
+NODE [90] contact DriveCmd2
+NODE [91] contact NOT JamFault
+NODE [92] contact DriveCmd3
+NODE [93] coil TransferAllowed
+EDGE [0].OUT -> [87].IN
+EDGE [87].OUT -> [88].IN
+EDGE [0].OUT -> [89].IN
+EDGE [89].OUT -> [90].IN
+EDGE [0].OUT -> [91].IN
+EDGE [91].OUT -> [92].IN
+EDGE [88].OUT -> [93].IN
+EDGE [90].OUT -> [93].IN
+EDGE [92].OUT -> [93].IN
+

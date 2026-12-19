@@ -1,0 +1,6 @@
+Network 1: `ServiceButton` sets `RS_ServiceRequest`, while `StopService` or `ResetRequest` resets it.
+
+Network 2: `RS_ServiceRequest`'s output is ANDed with `SafePermit` and the result is assigned to `ServiceAllowed`. `ServiceAllowed` feeds into `ServiceRequestHeld`.
+
+
+This program implements latching service request logic with an interlocked permission output using a reset-dominant bistable function block (`RS_ServiceRequest`). In each scan cycle, the reset input (`RESET1`) of the bistable block is driven by the logical OR of `StopService` and `ResetRequest`, while its set input (`SET`) is driven by `ServiceButton`. Because the standard `RS` block prioritizes reset, asserting either `StopService` or `ResetRequest` forces the block output `Q1` to FALSE and resets the stored state, regardless of the state of `ServiceButton`; conversely, asserting `ServiceButton` when both reset inputs are FALSE sets `Q1` to TRUE, which remains latched when `ServiceButton` returns to FALSE. The output `Q1` is immediately assigned to the output variable `ServiceRequestHeld`. In the subsequent rung, the output `ServiceAllowed` is energized via a series connection requiring both `ServiceRequestHeld` and the input `SafePermit` to be concurrently TRUE; if either condition is FALSE, `ServiceAllowed` evaluates to FALSE.

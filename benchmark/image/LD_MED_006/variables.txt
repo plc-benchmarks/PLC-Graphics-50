@@ -1,0 +1,16 @@
+inputVars:
+  HeatRequest : BOOL
+  HeatingPermit : BOOL
+  Temperature : REAL
+  TemperatureMax : REAL
+  FanHealthy : BOOL
+  HeatDelay : TIME := T#3s
+  CoolingOverrun : TIME := T#5s
+outputVars:
+  HeatOn : BOOL
+  CoolingFan : BOOL
+localVars:
+  TON_Heat : derived:Standard.TON
+  TON_Heat_Q : BOOL
+  TOF_Cooling : derived:Standard.TOF
+  TOF_Cooling_Q : BOOL

@@ -1,0 +1,16 @@
+inputVars:
+  ItemSensor : BOOL
+  ItemValid : BOOL
+  DischargeComplete : BOOL
+  Reset : BOOL
+  TargetCount : WORD := WORD#12
+outputVars:
+  BatchComplete : BOOL
+  DischargePermit : BOOL
+  Count : WORD
+  CountPulse : BOOL
+localVars:
+  R_Item : derived:Standard.R_TRIG
+  CTU_Batch : derived:Standard.CTU
+  CTU_Batch_Q : BOOL
+  RS_BatchComplete : derived:Standard.RS

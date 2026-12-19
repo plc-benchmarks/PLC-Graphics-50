@@ -1,0 +1,227 @@
+POU FBD_MED_017
+LANGUAGE FBD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  RequestA : BOOL
+  RequestB : BOOL
+  MainLineAvailable : BOOL
+  TransferComplete : BOOL
+  Reset : BOOL
+outputVars:
+  GrantA : BOOL
+  GrantB : BOOL
+  MergeBusy : BOOL
+  PendingA : BOOL
+  PendingB : BOOL
+  LastServedA : BOOL
+  CompletePulse : BOOL
+localVars:
+  R_ReqA : derived:Standard.R_TRIG
+  R_ReqA_Q : BOOL
+  R_ReqB : derived:Standard.R_TRIG
+  R_ReqB_Q : BOOL
+  R_Complete : derived:Standard.R_TRIG
+  RS_PendingA : derived:Standard.RS
+  RS_PendingB : derived:Standard.RS
+  RS_LastA : derived:Standard.RS
+  RS_GrantA : derived:Standard.RS
+  RS_GrantB : derived:Standard.RS
+
+=== Network 1: R_TRIG instance R_ReqA ===
+NODE [2] inVariable RequestA
+NODE [3] Standard.R_TRIG instance=R_ReqA exec_order=0
+NODE [4] outVariable R_ReqA_Q
+EDGE [2].OUT -> [3].CLK
+EDGE [3].Q -> [4].IN
+
+=== Network 2: R_TRIG instance R_ReqB ===
+NODE [6] inVariable RequestB
+NODE [7] Standard.R_TRIG instance=R_ReqB exec_order=1
+NODE [8] outVariable R_ReqB_Q
+EDGE [6].OUT -> [7].CLK
+EDGE [7].Q -> [8].IN
+
+=== Network 3: R_TRIG instance R_Complete ===
+NODE [10] inVariable TransferComplete
+NODE [11] Standard.R_TRIG instance=R_Complete exec_order=2
+NODE [12] outVariable CompletePulse
+EDGE [10].OUT -> [11].CLK
+EDGE [11].Q -> [12].IN
+
+=== Network 4: RS instance RS_PendingA ===
+NODE [14] inVariable R_ReqA_Q
+NODE [15] inVariable Reset
+NODE [16] inVariable GrantA
+NODE [17] inVariable MergeBusy
+NODE [18] NOT exec_order=3
+NODE [19] AND exec_order=4
+NODE [20] inVariable CompletePulse
+NODE [21] inVariable GrantA
+NODE [22] AND exec_order=5
+NODE [94] OR exec_order=6
+NODE [23] OR exec_order=7
+NODE [24] Standard.RS instance=RS_PendingA exec_order=8
+NODE [25] outVariable PendingA
+EDGE [17].OUT -> [18].In1
+EDGE [16].OUT -> [19].In1
+EDGE [18].Out1 -> [19].In2
+EDGE [20].OUT -> [22].In1
+EDGE [21].OUT -> [22].In2
+EDGE [15].OUT -> [94].In1
+EDGE [19].Out1 -> [94].In2
+EDGE [94].Out1 -> [23].In1
+EDGE [22].Out1 -> [23].In2
+EDGE [14].OUT -> [24].SET
+EDGE [23].Out1 -> [24].RESET1
+EDGE [24].Q1 -> [25].IN
+
+=== Network 5: RS instance RS_PendingB ===
+NODE [27] inVariable R_ReqB_Q
+NODE [28] inVariable Reset
+NODE [29] inVariable GrantB
+NODE [30] inVariable MergeBusy
+NODE [31] NOT exec_order=9
+NODE [32] AND exec_order=10
+NODE [33] inVariable CompletePulse
+NODE [34] inVariable GrantB
+NODE [35] AND exec_order=11
+NODE [95] OR exec_order=12
+NODE [36] OR exec_order=13
+NODE [37] Standard.RS instance=RS_PendingB exec_order=14
+NODE [38] outVariable PendingB
+EDGE [30].OUT -> [31].In1
+EDGE [29].OUT -> [32].In1
+EDGE [31].Out1 -> [32].In2
+EDGE [33].OUT -> [35].In1
+EDGE [34].OUT -> [35].In2
+EDGE [28].OUT -> [95].In1
+EDGE [32].Out1 -> [95].In2
+EDGE [95].Out1 -> [36].In1
+EDGE [35].Out1 -> [36].In2
+EDGE [27].OUT -> [37].SET
+EDGE [36].Out1 -> [37].RESET1
+EDGE [37].Q1 -> [38].IN
+
+=== Network 6: RS instance RS_LastA ===
+NODE [40] inVariable CompletePulse
+NODE [41] inVariable GrantA
+NODE [42] AND exec_order=15
+NODE [43] inVariable Reset
+NODE [44] inVariable CompletePulse
+NODE [45] inVariable GrantB
+NODE [46] AND exec_order=16
+NODE [47] OR exec_order=17
+NODE [48] Standard.RS instance=RS_LastA exec_order=18
+NODE [49] outVariable LastServedA
+EDGE [40].OUT -> [42].In1
+EDGE [41].OUT -> [42].In2
+EDGE [44].OUT -> [46].In1
+EDGE [45].OUT -> [46].In2
+EDGE [43].OUT -> [47].In1
+EDGE [46].Out1 -> [47].In2
+EDGE [42].Out1 -> [48].SET
+EDGE [47].Out1 -> [48].RESET1
+EDGE [48].Q1 -> [49].IN
+
+=== Network 7: RS instance RS_GrantA ===
+NODE [51] inVariable MainLineAvailable
+NODE [52] inVariable MergeBusy
+NODE [53] NOT exec_order=19
+NODE [54] inVariable CompletePulse
+NODE [55] NOT exec_order=20
+NODE [56] inVariable Reset
+NODE [57] NOT exec_order=21
+NODE [58] inVariable PendingA
+NODE [59] inVariable PendingB
+NODE [60] NOT exec_order=22
+NODE [61] inVariable LastServedA
+NODE [62] NOT exec_order=23
+NODE [63] OR exec_order=24
+NODE [96] AND exec_order=25
+NODE [97] AND exec_order=26
+NODE [98] AND exec_order=27
+NODE [99] AND exec_order=28
+NODE [64] AND exec_order=29
+NODE [65] inVariable CompletePulse
+NODE [66] inVariable Reset
+NODE [67] OR exec_order=30
+NODE [68] Standard.RS instance=RS_GrantA exec_order=31
+NODE [69] outVariable GrantA
+EDGE [52].OUT -> [53].In1
+EDGE [54].OUT -> [55].In1
+EDGE [56].OUT -> [57].In1
+EDGE [59].OUT -> [60].In1
+EDGE [61].OUT -> [62].In1
+EDGE [60].Out1 -> [63].In1
+EDGE [62].Out1 -> [63].In2
+EDGE [51].OUT -> [96].In1
+EDGE [53].Out1 -> [96].In2
+EDGE [96].Out1 -> [97].In1
+EDGE [55].Out1 -> [97].In2
+EDGE [97].Out1 -> [98].In1
+EDGE [57].Out1 -> [98].In2
+EDGE [98].Out1 -> [99].In1
+EDGE [58].OUT -> [99].In2
+EDGE [99].Out1 -> [64].In1
+EDGE [63].Out1 -> [64].In2
+EDGE [65].OUT -> [67].In1
+EDGE [66].OUT -> [67].In2
+EDGE [64].Out1 -> [68].SET
+EDGE [67].Out1 -> [68].RESET1
+EDGE [68].Q1 -> [69].IN
+
+=== Network 8: RS instance RS_GrantB ===
+NODE [71] inVariable MainLineAvailable
+NODE [72] inVariable MergeBusy
+NODE [73] NOT exec_order=32
+NODE [74] inVariable CompletePulse
+NODE [75] NOT exec_order=33
+NODE [76] inVariable Reset
+NODE [77] NOT exec_order=34
+NODE [78] inVariable PendingB
+NODE [79] inVariable PendingA
+NODE [80] NOT exec_order=35
+NODE [81] inVariable LastServedA
+NODE [82] OR exec_order=36
+NODE [100] AND exec_order=37
+NODE [101] AND exec_order=38
+NODE [102] AND exec_order=39
+NODE [103] AND exec_order=40
+NODE [83] AND exec_order=41
+NODE [84] inVariable CompletePulse
+NODE [85] inVariable Reset
+NODE [86] OR exec_order=42
+NODE [87] Standard.RS instance=RS_GrantB exec_order=43
+NODE [88] outVariable GrantB
+EDGE [72].OUT -> [73].In1
+EDGE [74].OUT -> [75].In1
+EDGE [76].OUT -> [77].In1
+EDGE [79].OUT -> [80].In1
+EDGE [80].Out1 -> [82].In1
+EDGE [81].OUT -> [82].In2
+EDGE [71].OUT -> [100].In1
+EDGE [73].Out1 -> [100].In2
+EDGE [100].Out1 -> [101].In1
+EDGE [75].Out1 -> [101].In2
+EDGE [101].Out1 -> [102].In1
+EDGE [77].Out1 -> [102].In2
+EDGE [102].Out1 -> [103].In1
+EDGE [78].OUT -> [103].In2
+EDGE [103].Out1 -> [83].In1
+EDGE [82].Out1 -> [83].In2
+EDGE [84].OUT -> [86].In1
+EDGE [85].OUT -> [86].In2
+EDGE [83].Out1 -> [87].SET
+EDGE [86].Out1 -> [87].RESET1
+EDGE [87].Q1 -> [88].IN
+
+=== Network 9: MergeBusy ===
+NODE [90] inVariable GrantA
+NODE [91] inVariable GrantB
+NODE [92] OR exec_order=44
+NODE [93] outVariable MergeBusy
+EDGE [90].OUT -> [92].In1
+EDGE [91].OUT -> [92].In2
+EDGE [92].Out1 -> [93].IN
+

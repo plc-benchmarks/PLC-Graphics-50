@@ -1,0 +1,28 @@
+I'm thinking through how to approach this.
+
+
+`RunRequest` rising edge sets `CycleActive` if either `HealthyA` or `HealthyB` is true, resetting on the falling edge. Startup timers are active only when pumps are commanded but not confirmed by feedback.
+
+
+Analyzing `PumpACommand` logic, it's confirmed that it requires `CycleActive`, `RunRequest`, `HealthyA`, and not `FaultA`. The final condition incorporates an OR of two negated conditions: either `LeadB` is false or Pump B is unhealthy or unavailable.
+`PumpBCommand` activates with `CycleActive`, `RunRequest`, `HealthyB`, not `FaultB`, and crucially, when `PumpACommand` is not active. This ensures Pump B runs only when Pump A is not commanded. The `RS_LeadB` logic sets `LeadB` based on `RunRequest` and the status of pumps A and B.
+
+
+The `LeadB` logic depends on `RunRequest` and the absence of faults; it toggles on the falling edge of `RunRequest`. The `NoPumpAvailable` condition activates when `RunRequest` is active, but neither pump (A or B) is healthy and fault-free. Further analysis confirms the cycle latch's behavior and the conditions for fault latching and resetting, including the RS block's priority structure.
+
+
+Analyzing the `RS_Cycle` block, a rising edge on `RunRequest` sets `CycleActive` if either pump is healthy, and a falling edge resets it, confirming the cycle latch's behavior. The `RS_LeadB` block toggles `LeadB` on the falling edge of `RunRequest`, provided neither pump is faulted. The priority structure of the RS block (reset-dominant) confirms expected behavior regarding lead pump selection.
+
+
+Analyzing the logic reveals that `CycleActive` resets when `RunRequest` goes low. The startup timers (`TON_AStartup`, `TON_BStartup`) assert outputs if a pump is commanded without feedback for a set duration. Faults (`FaultA`, `FaultB`) latch if the corresponding startup timer times out or the pump is unhealthy; they reset if `ResetFault` is active and the pump is healthy when `RunRequest` is low.
+
+The `PumpACommand` condition requires `CycleActive`, `RunRequest`, health, absence of fault, and either Pump B's ineligibility or `LeadB` not active. `PumpBCommand` activates with `CycleActive`, `RunRequest`, health, no fault, and explicitly when `PumpACommand` is inactive. The `RS_LeadB` block toggles the `LeadB` flag upon the falling edge of `RunRequest`, provided neither pump is faulted, ensuring the lead pump changes on cycle completion if both pumps are healthy. The `NoPumpAvailable` signal triggers if `RunRequest` is high, but both pumps are unhealthy or faulted.
+
+
+This program coordinates a dual-pump duty-standby control sequence with fault tracking and duty alternation based on run requests and operational feedback. The run cycle is initiated via a latch that sets the active cycle status on the rising edge of the run request if at least one pump is healthy, and resets whenever the run request is inactive. Each pump monitors feedback against its command: a fault latch is set if either pump command is asserted without feedback or if its healthy input goes false; clearing a pump fault requires a reset signal while the pump is healthy and the run request is inactive. Pump A runs if a designated lead and available B is ineligible, but runs by default if B is unavailable. Pump B runs only when pump A is inactive.
+
+
+When cycle and run request are active and pump A is healthy and unfaulted, pump A runs if it's the designated lead pump (lead duty for B is false) or when pump B is unavailable (not healthy or faulted). Pump B runs only when cycle and run request are active, B is healthy, not faulted, and A is inactive, allowing B as lead or standby. The system ensures an alarm output if run request is active while neither pump is healthy/unfaulted.
+
+
+This program implements an alternating lead-standby control sequence for two pumps with startup feedback monitoring, fault latching, and automatic failover. A cycle active condition is latched on the rising edge of the run request provided at least one pump input is reported healthy, and it remains set until the run request falls to false. Each pump monitors its running state using an on-delay timer that accumulates time whenever that pump is commanded to run without receiving its corresponding physical feedback input; if this timer reaches the start timeout or if the pump's healthy input is false, a dedicated reset-dominant fault latch sets for that pump. A latched pump fault can only be cleared by asserting the reset input while that pump is reported healthy and the run request is inactive. With an active cycle and run request, pump A is commanded to run whenever it is healthy and not faulted, provided that pump B is not designated as lead or pump B is unavailable due to an unhealthy or faulted condition. Pump B is commanded to run only when the cycle and run request are active, pump B is healthy and unfaulted, and pump A is not actively commanded, enforcing mutual exclusion and permitting pump B to run either when designated as lead or as an automatic backup. The lead selection latch toggles on each falling edge of the run request only when neither pump is faulted, preserving the existing lead assignment across interrupted cycles if any fault is present. Additionally, an output asserts to signal that no pump is available whenever a run request is present but neither pump is simultaneously healthy and unfaulted.

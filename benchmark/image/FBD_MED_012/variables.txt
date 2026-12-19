@@ -1,0 +1,21 @@
+inputVars:
+  ButtonLeft : BOOL
+  ButtonRight : BOOL
+  SafetyOK : BOOL
+  EmergencyStop : BOOL
+  SyncWindow : TIME := T#500ms
+outputVars:
+  PressStartPulse : BOOL
+  Armed : BOOL
+  LeftSeen : BOOL
+  RightSeen : BOOL
+localVars:
+  R_Left : derived:Standard.R_TRIG
+  R_Left_Q : BOOL
+  R_Right : derived:Standard.R_TRIG
+  R_Right_Q : BOOL
+  TON_Sync : derived:Standard.TON
+  TON_Sync_Q : BOOL
+  RS_Armed : derived:Standard.RS
+  RS_LeftSeen : derived:Standard.RS
+  RS_RightSeen : derived:Standard.RS

@@ -1,0 +1,224 @@
+POU FBD_MED_019
+LANGUAGE FBD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  Pressure : REAL
+  StartOne : REAL := 5
+  StartTwo : REAL := 3
+  StopAll : REAL := 7
+  CompressorAHealthy : BOOL
+  CompressorBHealthy : BOOL
+  FeedbackA : BOOL
+  FeedbackB : BOOL
+  Reset : BOOL
+  SecondDelay : TIME := T#3s
+  StaggerTime : TIME := T#2s
+  MinOffTime : TIME := T#3s
+outputVars:
+  RunA : BOOL
+  RunB : BOOL
+  FaultA : BOOL
+  FaultB : BOOL
+  HighDemand : BOOL
+localVars:
+  TON_HighDemand : derived:Standard.TON
+  TON_OffA : derived:Standard.TON
+  TON_OffA_Q : BOOL
+  TON_OffB : derived:Standard.TON
+  TON_OffB_Q : BOOL
+  RS_FaultA : derived:Standard.RS
+  RS_FaultB : derived:Standard.RS
+  RS_RunA : derived:Standard.RS
+  TON_Stagger : derived:Standard.TON
+  TON_Stagger_Q : BOOL
+  RS_RunB : derived:Standard.RS
+
+=== Network 1: TON instance TON_HighDemand ===
+NODE [2] inVariable Pressure
+NODE [3] inVariable StartTwo
+NODE [4] LT exec_order=0
+NODE [5] inVariable SecondDelay
+NODE [6] Standard.TON instance=TON_HighDemand exec_order=1
+NODE [7] outVariable HighDemand
+EDGE [2].OUT -> [4].In1
+EDGE [3].OUT -> [4].In2
+EDGE [4].Out1 -> [6].IN
+EDGE [5].OUT -> [6].PT
+EDGE [6].Q -> [7].IN
+
+=== Network 2: TON instance TON_OffA ===
+NODE [9] inVariable RunA
+NODE [10] NOT exec_order=2
+NODE [11] inVariable MinOffTime
+NODE [12] Standard.TON instance=TON_OffA exec_order=3
+NODE [13] outVariable TON_OffA_Q
+EDGE [9].OUT -> [10].In1
+EDGE [10].Out1 -> [12].IN
+EDGE [11].OUT -> [12].PT
+EDGE [12].Q -> [13].IN
+
+=== Network 3: TON instance TON_OffB ===
+NODE [15] inVariable RunB
+NODE [16] NOT exec_order=4
+NODE [17] inVariable MinOffTime
+NODE [18] Standard.TON instance=TON_OffB exec_order=5
+NODE [19] outVariable TON_OffB_Q
+EDGE [15].OUT -> [16].In1
+EDGE [16].Out1 -> [18].IN
+EDGE [17].OUT -> [18].PT
+EDGE [18].Q -> [19].IN
+
+=== Network 4: RS instance RS_FaultA ===
+NODE [21] inVariable RunA
+NODE [22] inVariable FeedbackA
+NODE [23] NOT exec_order=6
+NODE [24] AND exec_order=7
+NODE [25] inVariable Reset
+NODE [26] inVariable CompressorAHealthy
+NODE [27] AND exec_order=8
+NODE [28] Standard.RS instance=RS_FaultA exec_order=9
+NODE [29] outVariable FaultA
+EDGE [22].OUT -> [23].In1
+EDGE [21].OUT -> [24].In1
+EDGE [23].Out1 -> [24].In2
+EDGE [25].OUT -> [27].In1
+EDGE [26].OUT -> [27].In2
+EDGE [24].Out1 -> [28].SET
+EDGE [27].Out1 -> [28].RESET1
+EDGE [28].Q1 -> [29].IN
+
+=== Network 5: RS instance RS_FaultB ===
+NODE [31] inVariable RunB
+NODE [32] inVariable FeedbackB
+NODE [33] NOT exec_order=10
+NODE [34] AND exec_order=11
+NODE [35] inVariable Reset
+NODE [36] inVariable CompressorBHealthy
+NODE [37] AND exec_order=12
+NODE [38] Standard.RS instance=RS_FaultB exec_order=13
+NODE [39] outVariable FaultB
+EDGE [32].OUT -> [33].In1
+EDGE [31].OUT -> [34].In1
+EDGE [33].Out1 -> [34].In2
+EDGE [35].OUT -> [37].In1
+EDGE [36].OUT -> [37].In2
+EDGE [34].Out1 -> [38].SET
+EDGE [37].Out1 -> [38].RESET1
+EDGE [38].Q1 -> [39].IN
+
+=== Network 6: RS instance RS_RunA ===
+NODE [41] inVariable Pressure
+NODE [42] inVariable StartOne
+NODE [43] LT exec_order=14
+NODE [44] inVariable CompressorAHealthy
+NODE [45] inVariable FaultA
+NODE [46] NOT exec_order=15
+NODE [47] inVariable TON_OffA_Q
+NODE [92] AND exec_order=16
+NODE [93] AND exec_order=17
+NODE [48] AND exec_order=18
+NODE [49] inVariable Pressure
+NODE [50] inVariable StopAll
+NODE [51] GE exec_order=19
+NODE [52] inVariable CompressorAHealthy
+NODE [53] NOT exec_order=20
+NODE [54] inVariable FaultA
+NODE [94] OR exec_order=21
+NODE [55] OR exec_order=22
+NODE [56] Standard.RS instance=RS_RunA exec_order=23
+NODE [57] outVariable RunA
+EDGE [41].OUT -> [43].In1
+EDGE [42].OUT -> [43].In2
+EDGE [45].OUT -> [46].In1
+EDGE [43].Out1 -> [92].In1
+EDGE [44].OUT -> [92].In2
+EDGE [92].Out1 -> [93].In1
+EDGE [46].Out1 -> [93].In2
+EDGE [93].Out1 -> [48].In1
+EDGE [47].OUT -> [48].In2
+EDGE [49].OUT -> [51].In1
+EDGE [50].OUT -> [51].In2
+EDGE [52].OUT -> [53].In1
+EDGE [51].Out1 -> [94].In1
+EDGE [53].Out1 -> [94].In2
+EDGE [94].Out1 -> [55].In1
+EDGE [54].OUT -> [55].In2
+EDGE [48].Out1 -> [56].SET
+EDGE [55].Out1 -> [56].RESET1
+EDGE [56].Q1 -> [57].IN
+
+=== Network 7: TON instance TON_Stagger ===
+NODE [59] inVariable RunA
+NODE [60] inVariable StaggerTime
+NODE [61] Standard.TON instance=TON_Stagger exec_order=24
+NODE [62] outVariable TON_Stagger_Q
+EDGE [59].OUT -> [61].IN
+EDGE [60].OUT -> [61].PT
+EDGE [61].Q -> [62].IN
+
+=== Network 8: RS instance RS_RunB ===
+NODE [64] inVariable CompressorBHealthy
+NODE [65] inVariable FaultB
+NODE [66] NOT exec_order=25
+NODE [67] inVariable TON_OffB_Q
+NODE [68] inVariable HighDemand
+NODE [69] inVariable TON_Stagger_Q
+NODE [70] AND exec_order=26
+NODE [71] inVariable Pressure
+NODE [72] inVariable StartOne
+NODE [73] LT exec_order=27
+NODE [74] inVariable CompressorAHealthy
+NODE [75] NOT exec_order=28
+NODE [76] AND exec_order=29
+NODE [77] OR exec_order=30
+NODE [95] AND exec_order=31
+NODE [96] AND exec_order=32
+NODE [78] AND exec_order=33
+NODE [79] inVariable Pressure
+NODE [80] inVariable StopAll
+NODE [81] GE exec_order=34
+NODE [82] inVariable CompressorBHealthy
+NODE [83] NOT exec_order=35
+NODE [84] inVariable FaultB
+NODE [85] inVariable HighDemand
+NODE [86] NOT exec_order=36
+NODE [87] inVariable RunA
+NODE [88] AND exec_order=37
+NODE [97] OR exec_order=38
+NODE [98] OR exec_order=39
+NODE [89] OR exec_order=40
+NODE [90] Standard.RS instance=RS_RunB exec_order=41
+NODE [91] outVariable RunB
+EDGE [65].OUT -> [66].In1
+EDGE [68].OUT -> [70].In1
+EDGE [69].OUT -> [70].In2
+EDGE [71].OUT -> [73].In1
+EDGE [72].OUT -> [73].In2
+EDGE [74].OUT -> [75].In1
+EDGE [73].Out1 -> [76].In1
+EDGE [75].Out1 -> [76].In2
+EDGE [70].Out1 -> [77].In1
+EDGE [76].Out1 -> [77].In2
+EDGE [64].OUT -> [95].In1
+EDGE [66].Out1 -> [95].In2
+EDGE [95].Out1 -> [96].In1
+EDGE [67].OUT -> [96].In2
+EDGE [96].Out1 -> [78].In1
+EDGE [77].Out1 -> [78].In2
+EDGE [79].OUT -> [81].In1
+EDGE [80].OUT -> [81].In2
+EDGE [82].OUT -> [83].In1
+EDGE [85].OUT -> [86].In1
+EDGE [86].Out1 -> [88].In1
+EDGE [87].OUT -> [88].In2
+EDGE [81].Out1 -> [97].In1
+EDGE [83].Out1 -> [97].In2
+EDGE [97].Out1 -> [98].In1
+EDGE [84].OUT -> [98].In2
+EDGE [98].Out1 -> [89].In1
+EDGE [88].Out1 -> [89].In2
+EDGE [78].Out1 -> [90].SET
+EDGE [89].Out1 -> [90].RESET1
+EDGE [90].Q1 -> [91].IN
+

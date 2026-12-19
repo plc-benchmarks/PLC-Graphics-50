@@ -1,0 +1,31 @@
+Initial inspection reveals that Network 1 calculates `GlobalTrip` based on a combination of bus voltage, string voltages, string currents, and validity flags. The logic employs both direct voltage/current comparisons and combined conditions with AND and OR operators. The program appears to implement some form of fault detection, possibly for a power system, using redundant sensor inputs.
+
+
+The `GlobalTrip` condition is triggered either by bus voltage exceeding the threshold or through a 2-out-of-3 majority vote from the string trip conditions. Each string's trip is determined by an OR condition on voltage or current exceeding the trip threshold, AND the string's validity flag. The overall logic implements a fault detection scheme where at least two valid strings experiencing over-threshold conditions results in a trip. This suggests a power system fault detection mechanism.
+
+
+The analysis now expands to consider multiple string combinations, evaluating seven distinct masks to optimize a specific parameter, likely power output. Each network (2-29) focuses on a specific mask, comparing string voltages and currents against thresholds. The logic appears to be searching for the best mask by maximizing power and then refining selection with count and mask ID comparisons. The conditions in each mask network optimize the power output. The logic suggests a prioritization scheme: maximum power, then higher count, and finally, a lower mask ID for tie-breaking.
+
+
+Each of the seven masks prioritizes power optimization from different string combinations. Each mask's network validates the power combination, ensuring string validity, operating limits, permit status, and absence of a global trip. The selection criteria maximizes power output, with count and mask ID used as tie-breakers.
+
+
+Network logic updates the best-performing mask and associated power metrics if a new candidate outperforms the previous best. Networks 30-33 determine the selected mask based on permit status and global trip status, assigning it to the selected mask and power variables. Networks 34-37 then derive enable/disable signals for individual strings based on the selected mask.
+
+Network 38 defines capacity limitations, identifying when at least one valid and healthy string is not enabled, indicating a potential operational constraint. Finally, Network 39 is examined to understand the defined Severity criteria.
+
+
+The severity level is determined by cascading `SEL` blocks. A `GlobalTrip` condition results in a severity of 3.  If any string trip condition or invalid string is detected, severity becomes 2. A capacity limit, where at least one valid and healthy string is not enabled, results in a severity of 1.  Otherwise, the severity is 0.
+
+
+Network 38 defines the `CapacityLimited` signal, triggered when there's an enabled string that is not valid or not healthy, or at least one valid and healthy string is not enabled. The provided severity logic precisely implements a hierarchical priority: global trip, string fault, capacity limit, and finally normal operation.
+
+The `GlobalTrip` condition is confirmed to trigger either by an over-threshold bus voltage or by any two valid strings exceeding their voltage or current thresholds simultaneously. The mask selection logic (Networks 2-29) is now being examined.
+
+
+The system optimizes power output by evaluating seven string combinations (masks), each representing different configurations of three photovoltaic strings. Each mask's selection depends on string validity, trip status, operating limits, permit status, and the absence of a global trip.
+
+Candidate masks are assessed based on the validity and operational status of their included strings, supervisory interlocks, and power constraints. A candidate mask is chosen as the best if it has strictly greater total power, or the same power with a higher string count, or equal power and count but a lower mask ID. The selected power and mask propagate, culminating in a final assignment of a selected mask and power if permits are active and no trip is active, or both are set to zero otherwise. String enable signals are derived from bitwise evaluation of the final selected mask.
+
+
+This program implements a three-string power export optimization and protection controller that evaluates all seven non-empty combinations of strings to maximize delivered power within an export limit. A global trip condition (`GlobalTrip`) is asserted if the bus voltage exceeds `BusTripVoltage` or if any two valid strings simultaneously exceed their individual voltage or current trip thresholds (`VoltageTrip`, `CurrentTrip`). In each scan, the logic sequentially evaluates candidate string masks 1 through 7, requiring every string in a candidate subset to be valid (`StringValid`), untripped, and within operational limits (`VoltageMin` to `VoltageMax`, and current not exceeding `CurrentMax`), while also requiring `GlobalPermit` to be TRUE, `GlobalTrip` to be FALSE, and the aggregate power (sum of string voltages multiplied by currents) to not exceed `ExportLimitW`. Candidate combinations are prioritized primarily by higher total power, secondarily by higher string count, and finally by lower numerical mask value as a tie-breaker. Provided `GlobalPermit` is TRUE and `GlobalTrip` is FALSE, the winning combination is assigned to `SelectedMask` and `SelectedPowerW` (both defaulting to zero otherwise), which directly drives individual string enable commands (`EnableString1`, `EnableString2`, `EnableString3`) by bitwise interrogation, while `IsolatedMask` reflects the complement of the selected strings within the 3-bit space. Additionally, `CapacityLimited` is set TRUE if any string is fully eligible and untripped within bounds yet remains unselected, and `Severity` is assigned hierarchically to 3 on a global trip, 2 if any string is invalid or tripped, 1 if capacity is limited without higher faults, and 0 under normal uncurtailed operation.

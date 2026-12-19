@@ -1,0 +1,69 @@
+POU LD_MED_014
+LANGUAGE LD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  ForwardRequest : BOOL
+  ReverseRequest : BOOL
+  Stop : BOOL
+  Overload : BOOL
+  DeadTime : TIME := T#2s
+outputVars:
+  ForwardRun : BOOL
+  ReverseRun : BOOL
+  StoppedForDeadTime : BOOL
+localVars:
+  TON_Deadtime : derived:Standard.TON
+  TON_Deadtime_Q : BOOL
+
+=== Network 1: TON instance TON_Deadtime ===
+NODE [2] inVariable ForwardRun
+NODE [3] NOT exec_order=0
+NODE [4] inVariable ReverseRun
+NODE [5] NOT exec_order=1
+NODE [6] AND exec_order=2
+NODE [7] inVariable DeadTime
+NODE [8] Standard.TON instance=TON_Deadtime exec_order=3
+NODE [9] coil TON_Deadtime_Q
+EDGE [2].OUT -> [3].In1
+EDGE [4].OUT -> [5].In1
+EDGE [3].Out1 -> [6].In1
+EDGE [5].Out1 -> [6].In2
+EDGE [6].Out1 -> [8].IN
+EDGE [7].OUT -> [8].PT
+EDGE [8].Q -> [9].IN
+
+=== Network 2: StoppedForDeadTime ===
+NODE [11] contact TON_Deadtime_Q
+NODE [12] coil StoppedForDeadTime
+EDGE [0].OUT -> [11].IN
+EDGE [11].OUT -> [12].IN
+
+=== Network 3: ForwardRun ===
+NODE [14] contact ForwardRequest
+NODE [15] contact NOT ReverseRequest
+NODE [16] contact NOT Stop
+NODE [17] contact NOT Overload
+NODE [18] contact TON_Deadtime_Q
+NODE [19] coil ForwardRun
+EDGE [0].OUT -> [14].IN
+EDGE [14].OUT -> [15].IN
+EDGE [15].OUT -> [16].IN
+EDGE [16].OUT -> [17].IN
+EDGE [17].OUT -> [18].IN
+EDGE [18].OUT -> [19].IN
+
+=== Network 4: ReverseRun ===
+NODE [21] contact ReverseRequest
+NODE [22] contact NOT ForwardRequest
+NODE [23] contact NOT Stop
+NODE [24] contact NOT Overload
+NODE [25] contact TON_Deadtime_Q
+NODE [26] coil ReverseRun
+EDGE [0].OUT -> [21].IN
+EDGE [21].OUT -> [22].IN
+EDGE [22].OUT -> [23].IN
+EDGE [23].OUT -> [24].IN
+EDGE [24].OUT -> [25].IN
+EDGE [25].OUT -> [26].IN
+

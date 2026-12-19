@@ -1,0 +1,40 @@
+POU LD_EASY_003
+LANGUAGE LD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  VentRequest : BOOL
+  FanHealthy : BOOL
+  OverrunTime : TIME := T#4s
+outputVars:
+  FanRun : BOOL
+  OverrunActive : BOOL
+localVars:
+  TOF_Vent : derived:Standard.TOF
+  TOF_Vent_Q : BOOL
+
+=== Network 1: TOF instance TOF_Vent ===
+NODE [2] inVariable VentRequest
+NODE [3] inVariable OverrunTime
+NODE [4] Standard.TOF instance=TOF_Vent exec_order=0
+NODE [5] coil TOF_Vent_Q
+EDGE [2].OUT -> [4].IN
+EDGE [3].OUT -> [4].PT
+EDGE [4].Q -> [5].IN
+
+=== Network 2: FanRun ===
+NODE [7] contact TOF_Vent_Q
+NODE [8] contact FanHealthy
+NODE [9] coil FanRun
+EDGE [0].OUT -> [7].IN
+EDGE [7].OUT -> [8].IN
+EDGE [8].OUT -> [9].IN
+
+=== Network 3: OverrunActive ===
+NODE [11] contact TOF_Vent_Q
+NODE [12] contact NOT VentRequest
+NODE [13] coil OverrunActive
+EDGE [0].OUT -> [11].IN
+EDGE [11].OUT -> [12].IN
+EDGE [12].OUT -> [13].IN
+

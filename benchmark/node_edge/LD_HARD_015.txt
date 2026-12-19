@@ -1,0 +1,217 @@
+POU LD_HARD_015
+LANGUAGE LD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  StartPulse : BOOL
+  Stop : BOOL
+  MotorRunningFeedback : BOOL
+  ThermalTrip : BOOL
+  Reset : BOOL
+  StartFeedbackTime : TIME := T#2s
+outputVars:
+  MotorCommand : BOOL
+  Starting : BOOL
+  Running : BOOL
+  StartFailureAlarm : BOOL
+  FeedbackLossAlarm : BOOL
+  ThermalFault : BOOL
+  FaultLatched : BOOL
+localVars:
+  R_StartMotor : derived:Standard.R_TRIG
+  R_StartMotor_Q : BOOL
+  F_Feedback : derived:Standard.F_TRIG
+  F_Feedback_Q : BOOL
+  RS_Thermal : derived:Standard.RS
+  StartSucceeded : BOOL
+  RunningFeedbackLost : BOOL
+  RS_Starting : derived:Standard.RS
+  TON_StartFeedback : derived:Standard.TON
+  TON_StartFeedback_Q : BOOL
+  RS_StartFail : derived:Standard.RS
+  RS_Running : derived:Standard.RS
+  RS_FeedbackLoss : derived:Standard.RS
+
+=== Network 1: R_TRIG instance R_StartMotor ===
+NODE [2] inVariable StartPulse
+NODE [3] Standard.R_TRIG instance=R_StartMotor exec_order=0
+NODE [4] coil R_StartMotor_Q
+EDGE [2].OUT -> [3].CLK
+EDGE [3].Q -> [4].IN
+
+=== Network 2: F_TRIG instance F_Feedback ===
+NODE [6] inVariable MotorRunningFeedback
+NODE [7] Standard.F_TRIG instance=F_Feedback exec_order=1
+NODE [8] coil F_Feedback_Q
+EDGE [6].OUT -> [7].CLK
+EDGE [7].Q -> [8].IN
+
+=== Network 3: RS instance RS_Thermal ===
+NODE [10] inVariable ThermalTrip
+NODE [11] inVariable Reset
+NODE [12] inVariable ThermalTrip
+NODE [13] NOT exec_order=2
+NODE [14] AND exec_order=3
+NODE [15] Standard.RS instance=RS_Thermal exec_order=4
+NODE [16] coil ThermalFault
+EDGE [12].OUT -> [13].In1
+EDGE [11].OUT -> [14].In1
+EDGE [13].Out1 -> [14].In2
+EDGE [10].OUT -> [15].SET
+EDGE [14].Out1 -> [15].RESET1
+EDGE [15].Q1 -> [16].IN
+
+=== Network 4: StartSucceeded ===
+NODE [18] contact Starting
+NODE [19] contact MotorRunningFeedback
+NODE [20] coil StartSucceeded
+EDGE [0].OUT -> [18].IN
+EDGE [18].OUT -> [19].IN
+EDGE [19].OUT -> [20].IN
+
+=== Network 5: RunningFeedbackLost ===
+NODE [22] contact Running
+NODE [23] contact F_Feedback_Q
+NODE [24] coil RunningFeedbackLost
+EDGE [0].OUT -> [22].IN
+EDGE [22].OUT -> [23].IN
+EDGE [23].OUT -> [24].IN
+
+=== Network 6: RS instance RS_Starting ===
+NODE [26] inVariable R_StartMotor_Q
+NODE [27] inVariable Stop
+NODE [28] NOT exec_order=5
+NODE [29] inVariable FaultLatched
+NODE [30] NOT exec_order=6
+NODE [2147483647] AND exec_order=7
+NODE [31] AND exec_order=8
+NODE [32] inVariable Stop
+NODE [33] inVariable MotorRunningFeedback
+NODE [34] inVariable FaultLatched
+NODE [2147483648] OR exec_order=9
+NODE [35] OR exec_order=10
+NODE [36] Standard.RS instance=RS_Starting exec_order=11
+NODE [37] coil Starting
+EDGE [27].OUT -> [28].In1
+EDGE [29].OUT -> [30].In1
+EDGE [26].OUT -> [2147483647].In1
+EDGE [28].Out1 -> [2147483647].In2
+EDGE [2147483647].Out1 -> [31].In1
+EDGE [30].Out1 -> [31].In2
+EDGE [32].OUT -> [2147483648].In1
+EDGE [33].OUT -> [2147483648].In2
+EDGE [2147483648].Out1 -> [35].In1
+EDGE [34].OUT -> [35].In2
+EDGE [31].Out1 -> [36].SET
+EDGE [35].Out1 -> [36].RESET1
+EDGE [36].Q1 -> [37].IN
+
+=== Network 7: TON instance TON_StartFeedback ===
+NODE [39] inVariable Starting
+NODE [40] inVariable MotorRunningFeedback
+NODE [41] NOT exec_order=12
+NODE [42] AND exec_order=13
+NODE [43] inVariable StartFeedbackTime
+NODE [44] Standard.TON instance=TON_StartFeedback exec_order=14
+NODE [45] coil TON_StartFeedback_Q
+EDGE [40].OUT -> [41].In1
+EDGE [39].OUT -> [42].In1
+EDGE [41].Out1 -> [42].In2
+EDGE [42].Out1 -> [44].IN
+EDGE [43].OUT -> [44].PT
+EDGE [44].Q -> [45].IN
+
+=== Network 8: RS instance RS_StartFail ===
+NODE [47] inVariable TON_StartFeedback_Q
+NODE [48] inVariable Starting
+NODE [49] AND exec_order=15
+NODE [50] inVariable Reset
+NODE [51] inVariable ThermalTrip
+NODE [52] NOT exec_order=16
+NODE [53] inVariable StartPulse
+NODE [54] NOT exec_order=17
+NODE [2147483649] AND exec_order=18
+NODE [55] AND exec_order=19
+NODE [56] Standard.RS instance=RS_StartFail exec_order=20
+NODE [57] coil StartFailureAlarm
+EDGE [47].OUT -> [49].In1
+EDGE [48].OUT -> [49].In2
+EDGE [51].OUT -> [52].In1
+EDGE [53].OUT -> [54].In1
+EDGE [50].OUT -> [2147483649].In1
+EDGE [52].Out1 -> [2147483649].In2
+EDGE [2147483649].Out1 -> [55].In1
+EDGE [54].Out1 -> [55].In2
+EDGE [49].Out1 -> [56].SET
+EDGE [55].Out1 -> [56].RESET1
+EDGE [56].Q1 -> [57].IN
+
+=== Network 9: RS instance RS_Running ===
+NODE [59] inVariable StartSucceeded
+NODE [60] inVariable Stop
+NODE [61] inVariable FaultLatched
+NODE [62] inVariable MotorRunningFeedback
+NODE [63] NOT exec_order=21
+NODE [2147483650] OR exec_order=22
+NODE [64] OR exec_order=23
+NODE [65] Standard.RS instance=RS_Running exec_order=24
+NODE [66] coil Running
+EDGE [62].OUT -> [63].In1
+EDGE [60].OUT -> [2147483650].In1
+EDGE [61].OUT -> [2147483650].In2
+EDGE [2147483650].Out1 -> [64].In1
+EDGE [63].Out1 -> [64].In2
+EDGE [59].OUT -> [65].SET
+EDGE [64].Out1 -> [65].RESET1
+EDGE [65].Q1 -> [66].IN
+
+=== Network 10: RS instance RS_FeedbackLoss ===
+NODE [68] inVariable RunningFeedbackLost
+NODE [69] inVariable Reset
+NODE [70] inVariable ThermalTrip
+NODE [71] NOT exec_order=25
+NODE [72] inVariable StartPulse
+NODE [73] NOT exec_order=26
+NODE [2147483651] AND exec_order=27
+NODE [74] AND exec_order=28
+NODE [75] Standard.RS instance=RS_FeedbackLoss exec_order=29
+NODE [76] coil FeedbackLossAlarm
+EDGE [70].OUT -> [71].In1
+EDGE [72].OUT -> [73].In1
+EDGE [69].OUT -> [2147483651].In1
+EDGE [71].Out1 -> [2147483651].In2
+EDGE [2147483651].Out1 -> [74].In1
+EDGE [73].Out1 -> [74].In2
+EDGE [68].OUT -> [75].SET
+EDGE [74].Out1 -> [75].RESET1
+EDGE [75].Q1 -> [76].IN
+
+=== Network 11: FaultLatched ===
+NODE [78] contact ThermalFault
+NODE [79] contact StartFailureAlarm
+NODE [80] contact FeedbackLossAlarm
+NODE [81] coil FaultLatched
+EDGE [0].OUT -> [78].IN
+EDGE [0].OUT -> [79].IN
+EDGE [0].OUT -> [80].IN
+EDGE [78].OUT -> [81].IN
+EDGE [79].OUT -> [81].IN
+EDGE [80].OUT -> [81].IN
+
+=== Network 12: MotorCommand ===
+NODE [83] contact Starting
+NODE [84] contact NOT FaultLatched
+NODE [85] contact NOT Stop
+NODE [86] contact Running
+NODE [87] contact NOT FaultLatched
+NODE [88] contact NOT Stop
+NODE [89] coil MotorCommand
+EDGE [0].OUT -> [83].IN
+EDGE [83].OUT -> [84].IN
+EDGE [84].OUT -> [85].IN
+EDGE [0].OUT -> [86].IN
+EDGE [86].OUT -> [87].IN
+EDGE [87].OUT -> [88].IN
+EDGE [85].OUT -> [89].IN
+EDGE [88].OUT -> [89].IN
+

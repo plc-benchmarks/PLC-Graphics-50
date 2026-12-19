@@ -1,0 +1,18 @@
+inputVars:
+  Start : BOOL
+  Stop : BOOL
+  Fault : BOOL
+  HighLevel : BOOL
+  TemperatureOK : BOOL
+  MixerReady : BOOL
+outputVars:
+  FillValve : BOOL
+  MixerRun : BOOL
+  Filling : BOOL
+  Mixing : BOOL
+localVars:
+  R_Start : derived:Standard.R_TRIG
+  R_Start_Q : BOOL
+  ReadyToMix : BOOL
+  RS_Filling : derived:Standard.RS
+  RS_Mixing : derived:Standard.RS

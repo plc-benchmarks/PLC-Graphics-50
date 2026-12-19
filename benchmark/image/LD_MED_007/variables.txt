@@ -1,0 +1,23 @@
+inputVars:
+  SystemEnable : BOOL
+  ModeButton : BOOL
+  Reset : BOOL
+outputVars:
+  LampA : BOOL
+  LampB : BOOL
+  FastMode : BOOL
+  PhaseB : BOOL
+localVars:
+  R_Mode : derived:Standard.R_TRIG
+  R_Mode_Q : BOOL
+  RS_FastMode : derived:Standard.RS
+  HalfPeriod : TIME
+  TON_NormalA : derived:Standard.TON
+  TON_NormalA_Q : BOOL
+  TON_NormalB : derived:Standard.TON
+  TON_NormalB_Q : BOOL
+  TON_FastA : derived:Standard.TON
+  TON_FastA_Q : BOOL
+  TON_FastB : derived:Standard.TON
+  TON_FastB_Q : BOOL
+  RS_PhaseB : derived:Standard.RS

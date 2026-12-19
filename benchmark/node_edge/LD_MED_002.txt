@@ -1,0 +1,112 @@
+POU LD_MED_002
+LANGUAGE LD
+SEMANTIC NOTATION: XML-derived node -> input pin connections; not executable ST.
+
+inputVars:
+  Recipe : DINT
+  MeasuredWeight : REAL
+  FineMin : REAL
+  FineMax : REAL
+  CoarseMin : REAL
+  CoarseMax : REAL
+  HopperReady : BOOL
+  GuardClosed : BOOL
+  FeederReady : BOOL
+outputVars:
+  FineValve : BOOL
+  CoarseValve : BOOL
+  RecipeReject : BOOL
+
+=== Network 1: FineValve ===
+NODE [2] inVariable Recipe
+NODE [3] inVariable 1
+NODE [4] EQ exec_order=0
+NODE [5] inVariable MeasuredWeight
+NODE [6] inVariable FineMin
+NODE [7] GE exec_order=1
+NODE [8] inVariable MeasuredWeight
+NODE [9] inVariable FineMax
+NODE [10] LE exec_order=2
+NODE [11] inVariable HopperReady
+NODE [12] inVariable GuardClosed
+NODE [13] inVariable FeederReady
+NODE [2147483647] AND exec_order=3
+NODE [2147483648] AND exec_order=4
+NODE [2147483649] AND exec_order=5
+NODE [2147483650] AND exec_order=6
+NODE [14] AND exec_order=7
+NODE [15] coil FineValve
+EDGE [2].OUT -> [4].In1
+EDGE [3].OUT -> [4].In2
+EDGE [5].OUT -> [7].In1
+EDGE [6].OUT -> [7].In2
+EDGE [8].OUT -> [10].In1
+EDGE [9].OUT -> [10].In2
+EDGE [4].Out1 -> [2147483647].In1
+EDGE [7].Out1 -> [2147483647].In2
+EDGE [2147483647].Out1 -> [2147483648].In1
+EDGE [10].Out1 -> [2147483648].In2
+EDGE [2147483648].Out1 -> [2147483649].In1
+EDGE [11].OUT -> [2147483649].In2
+EDGE [2147483649].Out1 -> [2147483650].In1
+EDGE [12].OUT -> [2147483650].In2
+EDGE [2147483650].Out1 -> [14].In1
+EDGE [13].OUT -> [14].In2
+EDGE [14].Out1 -> [15].IN
+
+=== Network 2: CoarseValve ===
+NODE [17] inVariable Recipe
+NODE [18] inVariable 2
+NODE [19] EQ exec_order=8
+NODE [20] inVariable MeasuredWeight
+NODE [21] inVariable CoarseMin
+NODE [22] GE exec_order=9
+NODE [23] inVariable MeasuredWeight
+NODE [24] inVariable CoarseMax
+NODE [25] LE exec_order=10
+NODE [26] inVariable HopperReady
+NODE [27] inVariable GuardClosed
+NODE [28] inVariable FeederReady
+NODE [2147483651] AND exec_order=11
+NODE [2147483652] AND exec_order=12
+NODE [2147483653] AND exec_order=13
+NODE [2147483654] AND exec_order=14
+NODE [29] AND exec_order=15
+NODE [30] coil CoarseValve
+EDGE [17].OUT -> [19].In1
+EDGE [18].OUT -> [19].In2
+EDGE [20].OUT -> [22].In1
+EDGE [21].OUT -> [22].In2
+EDGE [23].OUT -> [25].In1
+EDGE [24].OUT -> [25].In2
+EDGE [19].Out1 -> [2147483651].In1
+EDGE [22].Out1 -> [2147483651].In2
+EDGE [2147483651].Out1 -> [2147483652].In1
+EDGE [25].Out1 -> [2147483652].In2
+EDGE [2147483652].Out1 -> [2147483653].In1
+EDGE [26].OUT -> [2147483653].In2
+EDGE [2147483653].Out1 -> [2147483654].In1
+EDGE [27].OUT -> [2147483654].In2
+EDGE [2147483654].Out1 -> [29].In1
+EDGE [28].OUT -> [29].In2
+EDGE [29].Out1 -> [30].IN
+
+=== Network 3: RecipeReject ===
+NODE [32] inVariable Recipe
+NODE [33] inVariable 0
+NODE [34] NE exec_order=16
+NODE [35] inVariable FineValve
+NODE [36] inVariable CoarseValve
+NODE [37] OR exec_order=17
+NODE [38] NOT exec_order=18
+NODE [39] AND exec_order=19
+NODE [40] coil RecipeReject
+EDGE [32].OUT -> [34].In1
+EDGE [33].OUT -> [34].In2
+EDGE [35].OUT -> [37].In1
+EDGE [36].OUT -> [37].In2
+EDGE [37].Out1 -> [38].In1
+EDGE [34].Out1 -> [39].In1
+EDGE [38].Out1 -> [39].In2
+EDGE [39].Out1 -> [40].IN
+
